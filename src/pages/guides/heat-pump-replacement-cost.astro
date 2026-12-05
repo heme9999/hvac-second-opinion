@@ -1,0 +1,335 @@
+---
+import {
+  ENERGYSAGE_2026,
+  ENERGYSAGE_SYSTEM_TYPE_REFERENCE,
+  HEAT_PUMP_COST_DATA,
+  SYSTEM_TYPE_LABELS,
+  allCostDataVerified,
+  isRangeUsable,
+  type CostRange,
+  type HeatPumpSystemType,
+} from '../../config/heatPumpCosts';
+import { OFFICIAL_SOURCES, SITE } from '../../config/site';
+import { formatDollars } from '../../engine/calculate';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+// Draft guard: stays noindex (and out of the sitemap) until every range is source-verified.
+const dataReady = allCostDataVerified();
+
+const cell = (r: CostRange, perTon = false): string =>
+  isRangeUsable(r)
+    ? `${formatDollars(r.low!)} – ${formatDollars(r.high!)}${perTon ? ' per ton' : ''}`
+    : 'Pending source check';
+const usable = isRangeUsable;
+
+const TYPES: HeatPumpSystemType[] = ['ducted', 'ductless', 'geothermal'];
+const TON_BANDS = HEAT_PUMP_COST_DATA.baseCosts.ducted;
+const ZONE_BANDS = HEAT_PUMP_COST_DATA.baseCosts.ductless;
+
+const FAQ_ITEMS = [
+  {
+    question: 'Is there still a federal tax credit for heat pump replacement in 2026?',
+    answer:
+      'No. The IRS Section 25C Energy Efficient Home Improvement Credit applied only to equipment placed in service on or before December 31, 2025. For 2026 installs, check state and utility rebates in the DSIRE database, which often require an ENERGY STAR certified model.',
+  },
+  {
+    question: 'Can I reuse my existing ductwork with a new heat pump?',
+    answer:
+      'Often, but only after a technician measures total external static pressure and checks duct sizing against a Manual J load calculation. Undersized or leaky ducts can force duct modifications, which should appear as a separate line on the quote.',
+  },
+  {
+    question: 'Why do two heat pump quotes for the same house differ by thousands of dollars?',
+    answer:
+      'Most gaps come from scope, not markup: one quote may include an electrical panel upgrade, backup heat strips, a new line set, permits, or duct changes while the other leaves them out. Compare quotes line by line before comparing totals.',
+  },
+] as const;
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ_ITEMS.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+---
+
+<BaseLayout
+  title="Heat Pump Replacement Cost Estimator & Scope Checklist | HVAC Second Opinion"
+  description="Estimate heat pump replacement cost by system type, tons or zones, ductwork, and electrical upgrades, with source-checked ranges and installer questions."
+  structuredData={faqSchema}
+  noindex={!dataReady}
+>
+  <nav aria-label="Breadcrumb" class="breadcrumb">
+    <a href="/">Calculator</a> / <a href="/guides/">Guides</a> / <span>Heat Pump Replacement Cost</span>
+  </nav>
+
+  <article class="prose">
+    <h1>Heat Pump Replacement Cost: Estimator and Scope Checklist</h1>
+    <p class="guide-meta">
+      Last updated: <time datetime="2026-12-05">December 5, 2026</time> · Ranges shown only when traced to a named, dated source
+    </p>
+    <p class="intro-lead">
+      A heat pump replacement price is the sum of a few big decisions: the system type, its size, whether your ducts can be reused, and whether your electrical panel can carry the load. Pick those below to build an estimate sheet, then use the questions it generates to check any installer’s quote line by line.
+    </p>
+    {!dataReady && (
+      <div class="source-callout">
+        <strong>Draft:</strong> some cost lines are still being checked against their sources. Where a line is not verified yet, the estimator names it instead of showing a dollar figure. The scope questions and efficiency rules below are already verified.
+      </div>
+    )}
+  </article>
+
+  <section aria-label="Heat pump replacement cost estimator" class="calc-layout">
+    <div class="estimate-pane">
+      <div class="pane-header">
+        <h2 class="pane-title">1. Describe the Replacement</h2>
+        <span class="pane-code">FORM HSO-HP</span>
+      </div>
+      <form id="hp-form" novalidate>
+        <div class="field-group">
+          <fieldset class="radio-fieldset">
+            <legend>System type</legend>
+            <div class="radio-grid">
+              {TYPES.map((t) => (
+                <div class="radio-tile">
+                  <input type="radio" id={`hp-type-${t}`} name="hpType" value={t} />
+                  <label for={`hp-type-${t}`}>{SYSTEM_TYPE_LABELS[t]}</label>
+                </div>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="field-group hp-toggle-group" id="hp-tons-group">
+          <fieldset class="radio-fieldset">
+            <legend>Size on the quote (tons)</legend>
+            <span class="helper-text">Use the tonnage from a Manual J load calculation, not square footage.</span>
+            <div class="radio-grid">
+              {TON_BANDS.map((b) => (
+                <div class="radio-tile">
+                  <input type="radio" id={`hp-tons-${b.id}`} name="hpTons" value={b.id} />
+                  <label for={`hp-tons-${b.id}`}>{b.label}</label>
+                </div>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="field-group hp-toggle-group" id="hp-zones-group" hidden>
+          <fieldset class="radio-fieldset">
+            <legend>Number of indoor zones</legend>
+            <div class="radio-grid">
+              {ZONE_BANDS.map((b) => (
+                <div class="radio-tile">
+                  <input type="radio" id={`hp-zones-${b.id}`} name="hpZones" value={b.id} />
+                  <label for={`hp-zones-${b.id}`}>{b.label}</label>
+                </div>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="field-group hp-toggle-group" id="hp-duct-group">
+          <fieldset class="radio-fieldset">
+            <legend>Existing ductwork</legend>
+            <div class="radio-grid">
+              <div class="radio-tile"><input type="radio" id="hp-duct-reuse" name="hpDuct" value="reuse" /><label for="hp-duct-reuse">Reuse as is</label></div>
+              <div class="radio-tile"><input type="radio" id="hp-duct-modify" name="hpDuct" value="modify" /><label for="hp-duct-modify">Needs changes</label></div>
+              <div class="radio-tile"><input type="radio" id="hp-duct-new" name="hpDuct" value="new" /><label for="hp-duct-new">No ducts / new system</label></div>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="field-group">
+          <fieldset class="radio-fieldset">
+            <legend>Electrical panel upgrade needed?</legend>
+            <div class="radio-grid">
+              <div class="radio-tile"><input type="radio" id="hp-panel-no" name="hpPanel" value="no" checked /><label for="hp-panel-no">No</label></div>
+              <div class="radio-tile"><input type="radio" id="hp-panel-yes" name="hpPanel" value="yes" /><label for="hp-panel-yes">Yes</label></div>
+              <div class="radio-tile"><input type="radio" id="hp-panel-unsure" name="hpPanel" value="unsure" /><label for="hp-panel-unsure">Not sure</label></div>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="field-group">
+          <fieldset class="radio-fieldset">
+            <legend>Electric backup heat strips?</legend>
+            <div class="radio-grid">
+              <div class="radio-tile"><input type="radio" id="hp-backup-no" name="hpBackup" value="no" checked /><label for="hp-backup-no">No</label></div>
+              <div class="radio-tile"><input type="radio" id="hp-backup-yes" name="hpBackup" value="yes" /><label for="hp-backup-yes">Yes</label></div>
+              <div class="radio-tile"><input type="radio" id="hp-backup-unsure" name="hpBackup" value="unsure" /><label for="hp-backup-unsure">Not sure</label></div>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="field-group">
+          <fieldset class="radio-fieldset">
+            <legend>Cold-climate model (regular winter lows near 5°F)?</legend>
+            <div class="radio-grid">
+              <div class="radio-tile"><input type="radio" id="hp-cold-no" name="hpCold" value="no" checked /><label for="hp-cold-no">No</label></div>
+              <div class="radio-tile"><input type="radio" id="hp-cold-yes" name="hpCold" value="yes" /><label for="hp-cold-yes">Yes</label></div>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="field-group">
+          <label for="hp-quote">Your installed quote, optional ($)</label>
+          <span class="helper-text" id="hp-quote-hint">Stays in your browser. Compared against the reference range once it is verified.</span>
+          <div class="input-box">
+            <span class="input-prefix" aria-hidden="true">$</span>
+            <input type="text" id="hp-quote" name="hpQuote" inputmode="numeric" placeholder="e.g. 14500" aria-describedby="hp-quote-hint" />
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="estimate-pane" aria-live="polite">
+      <div class="pane-header">
+        <h2 class="pane-title">2. Estimate Sheet</h2>
+        <span class="pane-code">CLIENT-SIDE</span>
+      </div>
+      <div id="hp-result">
+        <div class="placeholder-state">
+          <p class="placeholder-lead">Choose a system type, size, and duct situation to build your estimate sheet.</p>
+        </div>
+      </div>
+      <div class="disclaimer-banner">{SITE.disclaimer}</div>
+    </div>
+  </section>
+
+  <article class="prose">
+    <h2>Reference Cost Table by Size</h2>
+    <p>
+      A cell is filled only after its figure is checked against a named, dated source, and each figure carries its source’s own scope limits. Published heat pump prices disagree widely, often by more than double for the same size, because of region, brand, efficiency tier, and what the installer includes. Treat any range as a yardstick for comparing quotes, not a price you are owed.
+    </p>
+  </article>
+  <div class="table-wrapper">
+    <table class="estimate-table">
+      <caption>Installed heat pump replacement, base system by capacity</caption>
+      <thead><tr><th scope="col">System type</th><th scope="col">Size</th><th scope="col">Installed range</th><th scope="col">Source and scope</th></tr></thead>
+      <tbody>
+        {TYPES.flatMap((t) =>
+          HEAT_PUMP_COST_DATA.baseCosts[t].map((b) => (
+            <tr>
+              <th scope="row">{SYSTEM_TYPE_LABELS[t]}</th>
+              <td>{b.label}</td>
+              <td class="tabular">{cell(b.range)}</td>
+              <td>
+                {usable(b.range) ? (
+                  <>
+                    <a href={b.range.source!.url} target="_blank" rel="noopener noreferrer">{b.range.source!.name}</a>
+                    {b.range.note && <span class="field-note"> {b.range.note}</span>}
+                  </>
+                ) : (
+                  '—'
+                )}
+              </td>
+            </tr>
+          )),
+        )}
+      </tbody>
+    </table>
+  </div>
+  <div class="table-wrapper">
+    <table class="estimate-table">
+      <caption>Common add-ons priced separately</caption>
+      <thead><tr><th scope="col">Add-on</th><th scope="col">Installed range</th><th scope="col">Source and scope</th></tr></thead>
+      <tbody>
+        {Object.values(HEAT_PUMP_COST_DATA.addOns).map((a) => (
+          <tr>
+            <th scope="row">{a.label}</th>
+            <td class="tabular">{cell(a.range, a.perTon)}</td>
+            <td>
+              {usable(a.range) ? (
+                <>
+                  <a href={a.range.source!.url} target="_blank" rel="noopener noreferrer">{a.range.source!.name}</a>
+                  {a.range.note && <span class="field-note"> {a.range.note}</span>}
+                </>
+              ) : (
+                '—'
+              )}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <article class="prose">
+    <h2>Cross-Check: Average Quotes by System Type</h2>
+    <p>
+      <a href={ENERGYSAGE_2026.url} target="_blank" rel="noopener noreferrer">EnergySage</a> publishes averages from real quotes on its marketplace, most of them from Massachusetts. They are not broken out by size, so we show them as a separate cross-check rather than mixing them into the table above.
+    </p>
+  </article>
+  <div class="table-wrapper">
+    <table class="estimate-table">
+      <caption>Average quote before incentives (EnergySage, updated Mar 19, 2026)</caption>
+      <thead><tr><th scope="col">System type</th><th scope="col">Average system price</th><th scope="col">Average per ton</th></tr></thead>
+      <tbody>
+        {ENERGYSAGE_SYSTEM_TYPE_REFERENCE.map((row) => (
+          <tr>
+            <th scope="row">{row.label}</th>
+            <td class="tabular">{formatDollars(row.avgBeforeIncentives)}</td>
+            <td class="tabular">{formatDollars(row.avgPerTonBeforeIncentives)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <article class="prose">
+    <h2>What Moves a Heat Pump Replacement Price</h2>
+    <ul>
+      <li><strong>Size from a load calculation:</strong> Capacity should come from a room-by-room ACCA Manual J calculation. Square-foot rules of thumb tend to oversize, which raises the price and causes short-cycling. See <a href="/guides/how-to-vet-hvac-contractor/">how to vet a contractor’s sizing</a>.</li>
+      <li><strong>System type:</strong> A ducted air-source unit replaces a central system on existing ducts; a ductless mini-split adds indoor heads room by room; geothermal adds a ground loop that has to be drilled or trenched.</li>
+      <li><strong>Ductwork condition:</strong> Reusing ducts is cheapest only if static pressure and duct sizing check out. Leaky or undersized runs turn into a separate duct line item.</li>
+      <li><strong>Electrical capacity:</strong> A heat pump plus backup heat strips can exceed what an older panel can carry. A panel or service upgrade is one of the largest scope items that low quotes leave out.</li>
+      <li><strong>Climate:</strong> Homes with regular winter lows near 5°F need a model rated to hold capacity in that cold, which usually costs more than a standard unit.</li>
+      <li><strong>Refrigerant transition:</strong> New equipment is moving from R-410A to R-454B and R-32 under the <a href={OFFICIAL_SOURCES.epaAim} target="_blank" rel="noopener noreferrer">EPA AIM Act phasedown</a>, which can affect line-set reuse. See the <a href="/guides/r22-refrigerant/">refrigerant guide</a>.</li>
+    </ul>
+
+    <h2>Efficiency Floors Every Quote Must Meet</h2>
+    <p>
+      Since January 1, 2023, new split heat pumps must meet at least <strong>14.3 SEER2 and 7.5 HSPF2</strong> nationwide under <a href={OFFICIAL_SOURCES.doeSeer2} target="_blank" rel="noopener noreferrer">DOE 10 CFR 430.32</a>. ENERGY STAR certification (Version 6.1) requires <strong>15.2 SEER2 and 7.8 HSPF2</strong> (<a href={OFFICIAL_SOURCES.energyStar} target="_blank" rel="noopener noreferrer">ENERGY STAR criteria</a>), and many utility rebates require that certification. Ask for the AHRI certificate number so you can confirm the exact matched outdoor and indoor units. The <a href="/guides/seer2-explained/">SEER2 guide</a> shows how to turn those ratings into bill savings.
+    </p>
+
+    <h2>Incentives for 2026 Installs</h2>
+    <p>
+      The federal <a href={OFFICIAL_SOURCES.irs25c} target="_blank" rel="noopener noreferrer">IRS Section 25C credit</a> expired for equipment placed in service after December 31, 2025, so a 2026 quote that subtracts a federal heat pump credit is using an outdated number. State and utility rebates still exist in many areas; look them up by ZIP code in the <a href={OFFICIAL_SOURCES.dsire} target="_blank" rel="noopener noreferrer">DSIRE database</a> and confirm the model qualifies before you sign.
+    </p>
+
+    <h2>Scope Items a Heat Pump Quote Should List</h2>
+    <ul>
+      <li>Outdoor and indoor model numbers plus the AHRI certificate number</li>
+      <li>Manual J load calculation result and the tonnage it supports</li>
+      <li>Line set: new or reused, and flush or replacement plan for the new refrigerant</li>
+      <li>Electrical work: breaker, disconnect, wiring, and any panel or service upgrade</li>
+      <li>Backup heat strip size in kW, if included</li>
+      <li>Duct work, permits, refrigerant recovery, and disposal of the old unit</li>
+    </ul>
+    <p>
+      Missing lines are where quotes grow after work starts. The <a href="/guides/how-to-read-hvac-quote/">quote-reading guide</a> covers each one with wording to request in writing.
+    </p>
+
+    <h2>Repair or Replace First?</h2>
+    <p>
+      If your current system still runs and you are weighing one more repair, run the numbers before pricing a new heat pump. The <a href="/">repair or replace calculator</a> checks your repair quote against the $5,000 rule, the 50% rule, refrigerant risk, and how long you plan to stay.
+    </p>
+
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-list">
+      {FAQ_ITEMS.map((item) => (
+        <details>
+          <summary>{item.question}</summary>
+          <div class="faq-answer"><p style="margin-bottom: 0;">{item.answer}</p></div>
+        </details>
+      ))}
+    </div>
+  </article>
+</BaseLayout>
+
+<script>
+  import { initHeatPumpApp } from '../../ui/heatPumpApp';
+  initHeatPumpApp();
+</script>

@@ -1287,3 +1287,8 @@ figure.manual-figure figcaption {
   border-top: 0;
   font-size: 1.25rem;
 }
+
+/* Heat pump estimator: size groups toggle by system type */
+.hp-toggle-group[hidden] {
+  display: none;
+}

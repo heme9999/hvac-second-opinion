@@ -7,6 +7,7 @@ interface Props {
   description: string;
   canonicalPath?: string;
   hasCalculator?: boolean;
+  noindex?: boolean;
   structuredData?: Record<string, unknown> | readonly Record<string, unknown>[];
 }
 
@@ -15,6 +16,7 @@ const {
   description,
   canonicalPath = Astro.url.pathname,
   hasCalculator = false,
+  noindex = false,
   structuredData,
 } = Astro.props;
 
@@ -38,6 +40,7 @@ const schemas = structuredData
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
