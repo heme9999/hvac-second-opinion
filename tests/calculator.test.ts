@@ -288,7 +288,7 @@ describe('Content, SEO, and design constraints on built dist/', () => {
       expect(wordCount).toBeLessThanOrEqual(1200);
       expect(html).toContain('"@type":"FAQPage"');
       expect(html).toContain('Last updated:');
-      expect(html).toContain('2026-11-24');
+      expect(html).toContain('2026-12-07');
 
       const imgMatch = html.match(/<img[^>]+src="(\/images\/[^"]+\.svg)"/i);
       expect(imgMatch).not.toBeNull();
@@ -297,7 +297,12 @@ describe('Content, SEO, and design constraints on built dist/', () => {
     });
   }
 
-  it('homepage has one H1, FAQPage + WebApplication JSON-LD, 404 page, external sources, and verified pages', () => {
+  it('homepage has one H1, FAQPage + WebApplication JSON-LD, og:image, cost table, and 3 indexable cost pages', () => {
+    const costSlugs = [
+      'ac-replacement-cost',
+      'heat-pump-replacement-cost',
+      'hvac-repair-cost',
+    ];
     const allPages = [
       'index.html',
       '404.html',
@@ -305,6 +310,7 @@ describe('Content, SEO, and design constraints on built dist/', () => {
       'privacy/index.html',
       'contact/index.html',
       'guides/index.html',
+      ...costSlugs.map((s) => `${s}/index.html`),
       ...guideSlugs.map((s) => `guides/${s}/index.html`),
     ];
 
@@ -315,12 +321,35 @@ describe('Content, SEO, and design constraints on built dist/', () => {
       expect(descMatch).not.toBeNull();
       expect(descMatch![1]!.length).toBeGreaterThanOrEqual(130);
       expect(descMatch![1]!.length).toBeLessThanOrEqual(165);
+      expect(html).toContain('property="og:image"');
+      expect(html).toContain('/images/og-hvac-second-opinion.png');
+    }
+
+    expect(fs.existsSync(path.join(distDir, 'images/og-hvac-second-opinion.png'))).toBe(true);
+
+    const sitemap = fs.readFileSync(path.resolve(process.cwd(), 'public/sitemap.xml'), 'utf-8');
+    for (const slug of costSlugs) {
+      const html = fs.readFileSync(path.join(distDir, slug, 'index.html'), 'utf-8');
+      expect(html).toContain('"@type":"FAQPage"');
+      expect(html).not.toContain('name="robots" content="noindex"');
+      expect(html).toContain('href="/"');
+      expect(sitemap).toContain(`/${slug}/`);
+      const mainText = html.match(/<main[^>]*>([\s\S]*?)<\/main>/i)![1]!
+        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      expect(mainText.split(' ').filter(Boolean).length).toBeGreaterThanOrEqual(750);
     }
 
     const notFoundHtml = fs.readFileSync(path.join(distDir, '404.html'), 'utf-8');
     expect(notFoundHtml).toContain('<h1>404 — Page Not Found</h1>');
 
     const homeHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf-8');
+    expect(homeHtml).toContain('<title>HVAC Replacement Cost Calculator (2026) — Repair or Replace?</title>');
+    expect(homeHtml).toContain('<h1>HVAC Replacement Cost Calculator</h1>');
+    expect(homeHtml).toContain('2026 HVAC Replacement Cost by System Type');
+    expect(homeHtml).toContain('Last updated: <time datetime="2026-12-07">2026-12-07</time>');
     expect(homeHtml).toContain('"@type":"WebApplication"');
     expect(homeHtml).toContain('"@type":"FAQPage"');
     expect(homeHtml).toContain('Repair or Replace? Enter Your Quote');

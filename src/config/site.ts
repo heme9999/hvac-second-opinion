@@ -2,9 +2,10 @@ export const SITE = {
   name: 'HVAC Second Opinion',
   shortName: 'HVAC Second Opinion',
   url: 'https://hvac-second-opinion.pages.dev',
+  ogImage: '/images/og-hvac-second-opinion.png',
   email: 'mayday0064@gmail.com',
   author: 'Peter',
-  lastUpdated: '2026-11-24',
+  lastUpdated: '2026-12-07',
   googleSiteVerification: 'wMz2VDeMwD8R6yiCgJIqFD_wM2wSzrSEauzvCtzKHyw',
   disclaimer:
     'Estimates only, not a professional diagnosis. Gas, electrical and carbon-monoxide safety decisions need a licensed pro. Prices vary by region and install complexity.',
@@ -87,10 +88,46 @@ export const GUIDES: readonly GuideLink[] = [
   },
 ] as const;
 
+export interface CostPageLink {
+  readonly href: string;
+  readonly badge: string;
+  readonly shortTitle: string;
+  readonly rangeLabel: string;
+  readonly summary: string;
+}
+
+export const COST_PAGES: readonly CostPageLink[] = [
+  {
+    href: '/ac-replacement-cost/',
+    badge: 'COST GUIDE 01 · CENTRAL AC',
+    shortTitle: 'AC Replacement Cost (2026)',
+    rangeLabel: '$3,500 – $10,000+ installed',
+    summary:
+      'Central AC installed prices from 1.5 to 5 tons, AC-only vs. full AC + furnace swaps, SEER2 tiers, and missing-scope traps.',
+  },
+  {
+    href: '/heat-pump-replacement-cost/',
+    badge: 'COST GUIDE 02 · HEAT PUMPS',
+    shortTitle: 'Heat Pump Replacement Cost (2026)',
+    rangeLabel: '$8,000 – $15,000 ducted (2–4 ton)',
+    summary:
+      'Ducted air-source tonnage pricing, EnergySage system averages, ductwork and panel add-ons, and 2026 DSIRE rebate rules.',
+  },
+  {
+    href: '/hvac-repair-cost/',
+    badge: 'COST GUIDE 03 · REPAIRS',
+    shortTitle: 'HVAC Repair Cost Guide (2026)',
+    rangeLabel: '$150 – $3,000+ by part',
+    summary:
+      'Service call fees, hourly labor rates, and typical prices for capacitors, blower motors, coils, compressors, and leak repairs.',
+  },
+] as const;
+
 export const NAV_LINKS = [
   { href: '/', label: 'Calculator' },
+  { href: '/ac-replacement-cost/', label: 'AC Cost' },
+  { href: '/heat-pump-replacement-cost/', label: 'Heat Pump Cost' },
+  { href: '/hvac-repair-cost/', label: 'Repair Cost' },
   { href: '/guides/', label: 'Field Guides' },
   { href: '/about/', label: 'About' },
-  { href: '/privacy/', label: 'Privacy' },
-  { href: '/contact/', label: 'Contact' },
 ] as const;
