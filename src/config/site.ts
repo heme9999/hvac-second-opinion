@@ -93,7 +93,8 @@ export interface CostPageLink {
   readonly href: string;
   readonly badge: string;
   readonly shortTitle: string;
-  readonly rangeLabel: string;
+  /** Only for figures with a verified, named source. */
+  readonly rangeLabel?: string;
   readonly summary: string;
 }
 
@@ -102,7 +103,6 @@ export const COST_PAGES: readonly CostPageLink[] = [
     href: '/ac-replacement-cost/',
     badge: 'COST GUIDE 01 · CENTRAL AC',
     shortTitle: 'AC Replacement Cost (2026)',
-    rangeLabel: '$3,500 – $10,000+ installed',
     summary:
       'Central AC installed prices from 1.5 to 5 tons, AC-only vs. full AC + furnace swaps, SEER2 tiers, and missing-scope traps.',
   },
@@ -110,7 +110,7 @@ export const COST_PAGES: readonly CostPageLink[] = [
     href: '/heat-pump-replacement-cost/',
     badge: 'COST GUIDE 02 · HEAT PUMPS',
     shortTitle: 'Heat Pump Replacement Cost (2026)',
-    rangeLabel: '$8,000 – $15,000 ducted (2–4 ton)',
+    rangeLabel: '$8,000 – $15,000 ducted, 2–4 ton (HVAC.com)',
     summary:
       'Ducted air-source tonnage pricing, EnergySage system averages, ductwork and panel add-ons, and 2026 DSIRE rebate rules.',
   },
@@ -118,7 +118,6 @@ export const COST_PAGES: readonly CostPageLink[] = [
     href: '/hvac-repair-cost/',
     badge: 'COST GUIDE 03 · REPAIRS',
     shortTitle: 'HVAC Repair Cost Guide (2026)',
-    rangeLabel: '$150 – $3,000+ by part',
     summary:
       'Service call fees, hourly labor rates, and typical prices for capacitors, blower motors, coils, compressors, and leak repairs.',
   },

@@ -348,7 +348,8 @@ describe('Content, SEO, and design constraints on built dist/', () => {
     const homeHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf-8');
     expect(homeHtml).toContain('<title>HVAC Replacement Cost Calculator (2026) — Repair or Replace?</title>');
     expect(homeHtml).toContain('<h1>HVAC Replacement Cost Calculator</h1>');
-    expect(homeHtml).toContain('2026 HVAC Replacement Cost by System Type');
+    expect(homeHtml).not.toContain('2026 HVAC Replacement Cost by System Type');
+    expect(homeHtml).toContain('2026 HVAC Cost Breakdowns');
     expect(homeHtml).toContain('Last updated: <time datetime="2026-12-07">2026-12-07</time>');
     expect(homeHtml).toContain('"@type":"WebApplication"');
     expect(homeHtml).toContain('"@type":"FAQPage"');

@@ -13,7 +13,7 @@ const FAQ_ITEMS = [
   {
     question: 'How much does a heat pump replacement cost in 2026?',
     answer:
-      'For a standard ducted air-source heat pump reusing existing ductwork, national averages run $8,000–$12,000 for 2 tons, $10,000–$14,000 for 3 tons, and $11,000–$15,000 for 4 tons (HVAC.com, 2025). Including multi-zone ductless mini-splits, cold-climate models, and duct or electrical upgrades, total installed projects span $6,000 to $22,000+.',
+      'For a standard ducted air-source heat pump reusing existing ductwork, national averages run $8,000–$12,000 for 2 tons, $10,000–$14,000 for 3 tons, and $11,000–$15,000 for 4 tons (HVAC.com, 2025). New ductwork adds $2,000–$3,000 per ton (HVAC.com). For ductless mini-splits, EnergySage (March 2026) reports an average pre-incentive marketplace quote of $25,957, mostly from Massachusetts and not broken out by number of zones.',
   },
   {
     question: 'Is the $2,000 federal 25C heat pump tax credit still active in 2026?',
@@ -23,7 +23,7 @@ const FAQ_ITEMS = [
   {
     question: 'Why are ductless mini-split quotes often higher than ducted heat pump swaps?',
     answer:
-      'A whole-home multi-zone ductless installation requires separate refrigerant line sets, condensate drains, wall penetrations, and indoor air-handling heads for each zone. EnergySage (March 2026) reports an average pre-incentive marketplace quote of $25,957 for ductless whole-home systems versus $14,529 for ducted heat pumps.',
+      'A multi-zone ductless installation requires separate refrigerant line sets, condensate drains, wall penetrations, and indoor air-handling heads for each zone. EnergySage (March 2026) reports an average pre-incentive marketplace quote of $25,957 for ductless heat pumps versus $14,529 for ducted heat pumps.',
   },
 ] as const;
 
@@ -43,7 +43,7 @@ const faqSchema = {
 
 <BaseLayout
   title="Heat Pump Replacement Cost (2026) — Ducted & Mini-Split"
-  description="Heat pump replacement cost in 2026 ranges from $6,000 to $22,000+ installed. Compare ducted 2–4 ton prices, EnergySage averages, and scope add-ons."
+  description="Heat pump replacement cost in 2026: ducted 2–4 ton systems run $8,000–$15,000 installed (HVAC.com); ductless quotes average $25,957 (EnergySage)."
   canonicalPath="/heat-pump-replacement-cost/"
   structuredData={faqSchema}
 >
@@ -57,7 +57,7 @@ const faqSchema = {
       Last updated: <time datetime="2026-12-07">December 7, 2026</time> · Traced to <em>HVAC.com (2025)</em>, <em>EnergySage (2026)</em>, <em>DOE</em>, and <em>ENERGY STAR</em>
     </p>
     <p class="intro-lead">
-      In 2026, U.S. <strong>heat pump replacement cost</strong> typically ranges from <strong>$6,000 to $22,000+</strong> installed. A straightforward ducted air-source swap reusing existing ducts usually lands between <strong>$8,000 and $15,000</strong> for 2-ton to 4-ton homes, while multi-zone ductless mini-splits, cold-climate inverter units, and new ductwork push totals higher. Compare your repair bill against a replacement quote anytime in our <a href="/">HVAC Replacement Cost Calculator</a>.
+      In 2026, a ducted air-source <strong>heat pump replacement</strong> that reuses existing ducts runs about <strong>$8,000 to $15,000</strong> installed for 2-ton to 4-ton systems (HVAC.com national averages), and new ductwork adds $2,000–$3,000 per ton. Ductless mini-split quotes on the EnergySage marketplace average <strong>$25,957</strong> before incentives. Compare your repair bill against a replacement quote anytime in our <a href="/">HVAC Replacement Cost Calculator</a>.
     </p>
 
   </article>
@@ -66,7 +66,7 @@ const faqSchema = {
 
   <article class="prose">
     <p class="field-note">
-      The estimator only shows a dollar range when every line it needs is traced to a named, dated source. Lines without a verified source yet (5-ton, ductless, geothermal, panel upgrades, backup heat, cold-climate premiums) are listed as pending instead of guessed.
+      The estimator uses only figures traced to a named, dated source: HVAC.com’s 2–4 ton ducted ranges and per-ton ductwork cost, and EnergySage’s ductless average. Electrical panel upgrades, backup heat strips, and cold-climate models are not priced by those sources, so the estimator lists them as separate items to get quoted.
     </p>
 
     <h2>Ducted Air-Source Heat Pump Cost by Tonnage</h2>
@@ -112,7 +112,7 @@ const faqSchema = {
 
     <h2>System-Type Cross-Check: Ducted vs. Ductless Mini-Split</h2>
     <p>
-      Marketplace quote averages provide a helpful reality check against national low-end ranges. <a href={ENERGYSAGE_2026.url} target="_blank" rel="noopener noreferrer">{ENERGYSAGE_2026.name}</a> tracks real homeowner quotes (heavily weighted toward Northeast/Massachusetts labor markets and cold-climate installations):
+      Marketplace quote averages provide a helpful reality check against national low-end ranges. <a href={ENERGYSAGE_2026.url} target="_blank" rel="noopener noreferrer">{ENERGYSAGE_2026.name}</a> averages real quotes from its marketplace; EnergySage says most of its quotes come from Massachusetts, and it does not break figures out by size or number of zones:
     </p>
     <div tabindex="0" role="region" aria-labelledby="hp-type-caption" class="table-wrapper">
       <table class="estimate-table">
@@ -120,7 +120,7 @@ const faqSchema = {
         <thead>
           <tr>
             <th>System Type</th>
-            <th>Typical National Range</th>
+            <th>Installed Range (Source)</th>
             <th>EnergySage Avg. Quote</th>
             <th>EnergySage Avg. / Ton</th>
           </tr>
@@ -128,13 +128,13 @@ const faqSchema = {
         <tbody>
           <tr>
             <th scope="row">{ENERGYSAGE_SYSTEM_TYPE_REFERENCE[0]!.label}</th>
-            <td class="tabular">$7,000 – $15,000</td>
+            <td class="tabular">$8,000 – $15,000 (HVAC.com, 2–4 ton ducted, excl. new ducts)</td>
             <td class="tabular">{formatDollars(ENERGYSAGE_SYSTEM_TYPE_REFERENCE[0]!.avgBeforeIncentives)}</td>
             <td class="tabular">{formatDollars(ENERGYSAGE_SYSTEM_TYPE_REFERENCE[0]!.avgPerTonBeforeIncentives)} / ton</td>
           </tr>
           <tr>
             <th scope="row">{ENERGYSAGE_SYSTEM_TYPE_REFERENCE[1]!.label}</th>
-            <td class="tabular">$2,500 (1-zone) – $22,000 (3–4 zones)</td>
+            <td class="tabular">$25,957 average (EnergySage; not split by zone count)</td>
             <td class="tabular">{formatDollars(ENERGYSAGE_SYSTEM_TYPE_REFERENCE[1]!.avgBeforeIncentives)}</td>
             <td class="tabular">{formatDollars(ENERGYSAGE_SYSTEM_TYPE_REFERENCE[1]!.avgPerTonBeforeIncentives)} / ton</td>
           </tr>

@@ -19,12 +19,9 @@ function checked(form: HTMLFormElement, name: string): string | null {
 
 export function readHeatPumpInputs(form: HTMLFormElement): HeatPumpInputs {
   const type = checked(form, 'hpType');
-  const systemType: HeatPumpSystemType | null =
-    type === 'ducted' || type === 'ductless' || type === 'geothermal' ? type : null;
-  const bandName = systemType === 'ductless' ? 'hpZones' : 'hpTons';
+  const systemType: HeatPumpSystemType | null = type === 'ducted' || type === 'ductless' ? type : null;
   const duct = checked(form, 'hpDuct');
-  const ductwork: DuctworkChoice | null =
-    duct === 'reuse' || duct === 'modify' || duct === 'new' ? duct : null;
+  const ductwork: DuctworkChoice | null = duct === 'reuse' || duct === 'new' ? duct : null;
   const yn = (name: string): YesNoUnsure => {
     const v = checked(form, name);
     return v === 'yes' || v === 'unsure' ? v : 'no';
@@ -33,7 +30,7 @@ export function readHeatPumpInputs(form: HTMLFormElement): HeatPumpInputs {
 
   return {
     systemType,
-    bandId: checked(form, bandName),
+    bandId: checked(form, 'hpTons'),
     ductwork,
     panelUpgrade: yn('hpPanel'),
     backupHeat: yn('hpBackup'),
@@ -42,41 +39,50 @@ export function readHeatPumpInputs(form: HTMLFormElement): HeatPumpInputs {
   };
 }
 
-function money(n: number | null): string {
-  return n === null ? 'Pending source' : formatDollars(n);
+function range(low: number, high: number): string {
+  return `${formatDollars(low)} – ${formatDollars(high)}`;
 }
 
 export function renderHeatPumpEstimate(est: HeatPumpEstimate): string {
   if (est.status === 'incomplete') {
-    return `<div class="placeholder-state"><p class="placeholder-lead">Choose a system type, size, and duct situation to build your estimate sheet.</p></div>`;
+    return `<div class="placeholder-state"><p class="placeholder-lead">Choose a system type. For a ducted system, also pick its size and whether the ducts will be reused or replaced.</p></div>`;
   }
 
-  const rows = est.lines
-    .map(
-      (l) => `<tr>
-        <th scope="row">${escapeHtml(l.label)}${l.kind === 'possible' ? ' <span class="field-note">(possible — you answered “not sure”)</span>' : ''}</th>
-        <td class="tabular">${money(l.low)} – ${money(l.high)}</td>
-        <td>${l.verified ? escapeHtml(l.sourceName ?? '') : 'Not yet verified'}</td>
-      </tr>`,
-    )
-    .join('');
+  let header: string;
+  let body: string;
+  if (est.status === 'range') {
+    header = `<p class="sheet-kicker">Reference range</p>
+      <p class="total-figure tabular">${range(est.low, est.high)}</p>`;
+    const rows = est.lines
+      .map(
+        (l) => `<tr>
+          <th scope="row">${escapeHtml(l.label)}</th>
+          <td class="tabular">${range(l.low, l.high)}</td>
+          <td>${escapeHtml(l.sourceName)}</td>
+        </tr>`,
+      )
+      .join('');
+    body = `<div class="table-wrapper"><table class="estimate-table">
+        <caption>Estimate lines</caption>
+        <thead><tr><th scope="col">Line</th><th scope="col">Range</th><th scope="col">Source</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>`;
+  } else {
+    header = `<p class="sheet-kicker">Average ductless quote</p>
+      <p class="total-figure tabular">${formatDollars(est.average)}</p>`;
+    body = `<p class="field-note">${escapeHtml(est.sampleNote)} Source: <a href="${escapeHtml(est.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(est.sourceName)}</a>.</p>`;
+  }
 
-  const header =
-    est.status === 'ready'
-      ? `<p class="sheet-kicker">Reference range</p>
-         <p class="total-figure tabular">${money(est.low)} – ${money(est.high)}</p>`
-      : `<p><span class="verdict-badge verdict-pending">Range pending source check</span></p>
-         <p class="verdict-detail">We only show a dollar range once every line is traced to a named, dated source. Still pending: ${est.pendingLabels.map(escapeHtml).join('; ')}.</p>`;
-
+  const notIncluded =
+    est.notIncluded.length > 0
+      ? `<div class="stay-callout"><strong>Not included in this figure:</strong> ${est.notIncluded.map(escapeHtml).join('; ')}. Ask for each to be priced as its own line on the quote.</div>`
+      : '';
   const quote = est.quoteNote ? `<p class="stay-callout">${escapeHtml(est.quoteNote)}</p>` : '';
   const questions = est.questions.map((q) => `<li>${escapeHtml(q)}</li>`).join('');
 
   return `${header}
-    <div class="table-wrapper"><table class="estimate-table">
-      <caption>Estimate lines</caption>
-      <thead><tr><th scope="col">Line</th><th scope="col">Range</th><th scope="col">Source</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table></div>
+    ${body}
+    ${notIncluded}
     ${quote}
     <div class="questions-box"><h3>Ask your installer</h3><ol>${questions}</ol></div>`;
 }
@@ -86,16 +92,12 @@ export function initHeatPumpApp(): void {
   const out = document.querySelector<HTMLElement>('#hp-result');
   if (!form || !out) return;
 
-  const tonsGroup = form.querySelector<HTMLElement>('#hp-tons-group');
-  const zonesGroup = form.querySelector<HTMLElement>('#hp-zones-group');
-  const ductGroup = form.querySelector<HTMLElement>('#hp-duct-group');
+  const ductedGroups = Array.from(form.querySelectorAll<HTMLElement>('[data-ducted-only]'));
 
   const update = (): void => {
     const inputs = readHeatPumpInputs(form);
     const ductless = inputs.systemType === 'ductless';
-    if (tonsGroup) tonsGroup.hidden = ductless;
-    if (zonesGroup) zonesGroup.hidden = !ductless;
-    if (ductGroup) ductGroup.hidden = ductless;
+    for (const g of ductedGroups) g.hidden = ductless;
     out.innerHTML = renderHeatPumpEstimate(estimateHeatPumpCost(inputs));
   };
 

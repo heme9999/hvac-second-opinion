@@ -1,14 +1,8 @@
 ---
-import {
-  HEAT_PUMP_COST_DATA,
-  SYSTEM_TYPE_LABELS,
-  type HeatPumpSystemType,
-} from '../config/heatPumpCosts';
+import { DUCTED_BANDS, SYSTEM_TYPE_LABELS, type HeatPumpSystemType } from '../config/heatPumpCosts';
 import { SITE } from '../config/site';
 
-const TYPES: HeatPumpSystemType[] = ['ducted', 'ductless', 'geothermal'];
-const TON_BANDS = HEAT_PUMP_COST_DATA.baseCosts.ducted;
-const ZONE_BANDS = HEAT_PUMP_COST_DATA.baseCosts.ductless;
+const TYPES: HeatPumpSystemType[] = ['ducted', 'ductless'];
 ---
 
   <section aria-label="Heat pump replacement cost estimator" class="calc-layout">
@@ -32,12 +26,12 @@ const ZONE_BANDS = HEAT_PUMP_COST_DATA.baseCosts.ductless;
           </fieldset>
         </div>
 
-        <div class="field-group hp-toggle-group" id="hp-tons-group">
+        <div class="field-group hp-toggle-group" id="hp-tons-group" data-ducted-only>
           <fieldset class="radio-fieldset">
             <legend>Size on the quote (tons)</legend>
-            <span class="helper-text">Use the tonnage from a Manual J load calculation, not square footage.</span>
+            <span class="helper-text">Use the tonnage from a Manual J load calculation, not square footage. Published ranges we could verify cover 2, 3, and 4 tons.</span>
             <div class="radio-grid">
-              {TON_BANDS.map((b) => (
+              {DUCTED_BANDS.map((b) => (
                 <div class="radio-tile">
                   <input type="radio" id={`hp-tons-${b.id}`} name="hpTons" value={b.id} />
                   <label for={`hp-tons-${b.id}`}>{b.label}</label>
@@ -47,27 +41,12 @@ const ZONE_BANDS = HEAT_PUMP_COST_DATA.baseCosts.ductless;
           </fieldset>
         </div>
 
-        <div class="field-group hp-toggle-group" id="hp-zones-group" hidden>
+        <div class="field-group hp-toggle-group" id="hp-duct-group" data-ducted-only>
           <fieldset class="radio-fieldset">
-            <legend>Number of indoor zones</legend>
+            <legend>Ductwork</legend>
             <div class="radio-grid">
-              {ZONE_BANDS.map((b) => (
-                <div class="radio-tile">
-                  <input type="radio" id={`hp-zones-${b.id}`} name="hpZones" value={b.id} />
-                  <label for={`hp-zones-${b.id}`}>{b.label}</label>
-                </div>
-              ))}
-            </div>
-          </fieldset>
-        </div>
-
-        <div class="field-group hp-toggle-group" id="hp-duct-group">
-          <fieldset class="radio-fieldset">
-            <legend>Existing ductwork</legend>
-            <div class="radio-grid">
-              <div class="radio-tile"><input type="radio" id="hp-duct-reuse" name="hpDuct" value="reuse" /><label for="hp-duct-reuse">Reuse as is</label></div>
-              <div class="radio-tile"><input type="radio" id="hp-duct-modify" name="hpDuct" value="modify" /><label for="hp-duct-modify">Needs changes</label></div>
-              <div class="radio-tile"><input type="radio" id="hp-duct-new" name="hpDuct" value="new" /><label for="hp-duct-new">No ducts / new system</label></div>
+              <div class="radio-tile"><input type="radio" id="hp-duct-reuse" name="hpDuct" value="reuse" /><label for="hp-duct-reuse">Reuse existing ducts</label></div>
+              <div class="radio-tile"><input type="radio" id="hp-duct-new" name="hpDuct" value="new" /><label for="hp-duct-new">New ductwork</label></div>
             </div>
           </fieldset>
         </div>
@@ -106,7 +85,7 @@ const ZONE_BANDS = HEAT_PUMP_COST_DATA.baseCosts.ductless;
 
         <div class="field-group">
           <label for="hp-quote">Your installed quote, optional ($)</label>
-          <span class="helper-text" id="hp-quote-hint">Stays in your browser. Compared against the reference range once it is verified.</span>
+          <span class="helper-text" id="hp-quote-hint">Stays in your browser. Compared against the published figure for your selection.</span>
           <div class="input-box">
             <span class="input-prefix" aria-hidden="true">$</span>
             <input type="text" id="hp-quote" name="hpQuote" inputmode="numeric" placeholder="e.g. 14500" aria-describedby="hp-quote-hint" />
@@ -122,7 +101,7 @@ const ZONE_BANDS = HEAT_PUMP_COST_DATA.baseCosts.ductless;
       </div>
       <div id="hp-result">
         <div class="placeholder-state">
-          <p class="placeholder-lead">Choose a system type, size, and duct situation to build your estimate sheet.</p>
+          <p class="placeholder-lead">Choose a system type. For a ducted system, also pick its size and whether the ducts will be reused or replaced.</p>
         </div>
       </div>
       <div class="disclaimer-banner">{SITE.disclaimer}</div>

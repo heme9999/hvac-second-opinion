@@ -85,73 +85,6 @@ const faqSchema = {
 
   <Calculator />
 
-  <section aria-labelledby="replacement-cost-table-heading">
-    <h2 id="replacement-cost-table-heading">2026 HVAC Replacement Cost by System Type &amp; Tonnage</h2>
-    <p class="field-note">
-      Before entering numbers into the calculator above, benchmark your contractor’s bid against typical U.S. installed ranges (equipment + standard installation labor). Regional labor rates, SEER2 efficiency tiers, A2L refrigerant (R-454B / R-32) transitions, and ductwork modifications explain most spread.
-    </p>
-    <div tabindex="0" role="region" aria-labelledby="cost-table-caption" class="table-wrapper">
-      <table class="estimate-table">
-        <caption id="cost-table-caption">2026 U.S. Installed HVAC Replacement Cost Reference Ranges</caption>
-        <thead>
-          <tr>
-            <th>System Type / Size</th>
-            <th>Typical Scope Included</th>
-            <th>2026 Installed Range</th>
-            <th>Detailed Cost Guide</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">Central AC Only (2–3 Ton)</th>
-            <td>Outdoor condenser + indoor coil, existing ducts &amp; furnace</td>
-            <td class="tabular">$2,500 – $6,500</td>
-            <td><a href="/ac-replacement-cost/">AC Replacement Cost →</a></td>
-          </tr>
-          <tr>
-            <th scope="row">Central AC Only (4–5 Ton)</th>
-            <td>Larger home condenser + matched coil (14.3+ SEER2)</td>
-            <td class="tabular">$3,500 – $10,000+</td>
-            <td><a href="/ac-replacement-cost/">AC Replacement Cost →</a></td>
-          </tr>
-          <tr>
-            <th scope="row">Complete Split (AC + Gas Furnace)</th>
-            <td>Matched central AC, gas furnace, coil, and standard labor</td>
-            <td class="tabular">$8,000 – $17,000</td>
-            <td><a href="/ac-replacement-cost/">Compare Full Swap →</a></td>
-          </tr>
-          <tr>
-            <th scope="row">Ducted Heat Pump (2–4 Ton)</th>
-            <td>Air-source heat pump + air handler (min. 14.3 SEER2, excl. new ducts)</td>
-            <td class="tabular">$8,000 – $15,000</td>
-            <td><a href="/heat-pump-replacement-cost/">Heat Pump Cost →</a></td>
-          </tr>
-          <tr>
-            <th scope="row">Ductless Mini-Split (1–4 Zones)</th>
-            <td>Outdoor inverter condenser + 1 to 4 indoor wall heads</td>
-            <td class="tabular">$2,500 – $22,000</td>
-            <td><a href="/heat-pump-replacement-cost/">Heat Pump Cost →</a></td>
-          </tr>
-          <tr>
-            <th scope="row">Gas Furnace Only (80%–95%+ AFUE)</th>
-            <td>Furnace cabinet swap, flue tie-in, and gas/electrical hookup</td>
-            <td class="tabular">$3,000 – $11,000</td>
-            <td><a href="/guides/how-to-read-hvac-quote/">Audit Your Quote →</a></td>
-          </tr>
-          <tr>
-            <th scope="row">Common HVAC Repairs</th>
-            <td>Capacitor ($150–$400) up to evaporator coil or compressor</td>
-            <td class="tabular">$150 – $3,000+</td>
-            <td><a href="/hvac-repair-cost/">HVAC Repair Cost →</a></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="field-note">
-      <strong>Sources:</strong> National central AC and full-system benchmarks synthesized from <em>This Old House</em>, <em>HVAC.com</em> (2025 Guide), and <em>EnergySage</em> (2026 Heat Pump Cost Guide). New ductwork typically adds $2,000–$3,000 per ton. Always compare at least three written bids with an ACCA Manual J load calculation.
-    </p>
-  </section>
-
   <section aria-labelledby="cost-guides-heading">
     <h2 id="cost-guides-heading">2026 HVAC Cost Breakdowns</h2>
     <div class="guides-grid">
@@ -159,9 +92,11 @@ const faqSchema = {
         <a class="guide-link-row" href={page.href}>
           <span class="guide-badge">{page.badge}</span>
           <div class="guide-link-title">{page.shortTitle}</div>
-          <div class="field-note tabular" style="font-weight: 700; color: var(--accent); margin-bottom: 0.25rem;">
-            {page.rangeLabel}
-          </div>
+          {page.rangeLabel && (
+            <div class="field-note tabular" style="font-weight: 700; color: var(--accent); margin-bottom: 0.25rem;">
+              {page.rangeLabel}
+            </div>
+          )}
           <p class="field-note" style="margin-bottom: 0;">{page.summary}</p>
         </a>
       ))}

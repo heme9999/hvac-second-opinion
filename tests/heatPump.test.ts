@@ -1,31 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import {
-  HEAT_PUMP_COST_DATA,
-  type CostRange,
-  type HeatPumpCostData,
-} from '../src/config/heatPumpCosts';
+import { DUCTED_BANDS, ENERGYSAGE_DUCTLESS, type SizeBand } from '../src/config/heatPumpCosts';
 import { estimateHeatPumpCost, type HeatPumpInputs } from '../src/engine/heatPump';
-
-const src = { name: 'Test Source', url: 'https://example.org', checked: '2026-12-05' };
-const r = (low: number, high: number): CostRange => ({ low, high, status: 'verified', source: src });
-
-// Fixture numbers exist only to exercise the arithmetic; they are not published data.
-const FIXTURE: HeatPumpCostData = {
-  baseCosts: {
-    ducted: [{ id: 't3', label: '3 tons', tons: 3, range: r(10, 20) }],
-    ductless: [{ id: 'z1', label: '1 zone', tons: null, range: r(5, 8) }],
-    geothermal: [{ id: 't3', label: '3 tons', tons: 3, range: r(30, 50) }],
-  },
-  addOns: {
-    ductModify: { id: 'ductModify', label: 'Duct mods', range: r(1, 2) },
-    ductNew: { id: 'ductNew', label: 'New ducts', perTon: true, range: r(4, 6) },
-    panelUpgrade: { id: 'panelUpgrade', label: 'Panel', range: r(2, 3) },
-    backupHeat: { id: 'backupHeat', label: 'Strips', range: r(1, 1) },
-    coldClimatePremium: { id: 'coldClimatePremium', label: 'Cold', range: r(2, 4) },
-  },
-};
 
 const base: HeatPumpInputs = {
   systemType: 'ducted',
@@ -37,66 +14,75 @@ const base: HeatPumpInputs = {
   quote: null,
 };
 
+describe('heat pump data', () => {
+  it('every ducted band names a source with a URL and check date', () => {
+    for (const b of DUCTED_BANDS) {
+      expect(b.range.source.url).toMatch(/^https:\/\//);
+      expect(b.range.source.checked).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(b.range.low).toBeLessThanOrEqual(b.range.high);
+    }
+    expect(DUCTED_BANDS.map((b) => b.tons)).toEqual([2, 3, 4]);
+  });
+});
+
 describe('estimateHeatPumpCost', () => {
-  it('is incomplete without type, band, or (for ducted) a duct answer', () => {
-    expect(estimateHeatPumpCost({ ...base, systemType: null }, FIXTURE).status).toBe('incomplete');
-    expect(estimateHeatPumpCost({ ...base, bandId: 'nope' }, FIXTURE).status).toBe('incomplete');
-    expect(estimateHeatPumpCost({ ...base, ductwork: null }, FIXTURE).status).toBe('incomplete');
+  it('is incomplete for ducted without a size or duct answer, or with no type', () => {
+    expect(estimateHeatPumpCost({ ...base, systemType: null }).status).toBe('incomplete');
+    expect(estimateHeatPumpCost({ ...base, bandId: 't5' }).status).toBe('incomplete');
+    expect(estimateHeatPumpCost({ ...base, ductwork: null }).status).toBe('incomplete');
   });
 
-  it('does not require a duct answer for ductless', () => {
-    const est = estimateHeatPumpCost({ ...base, systemType: 'ductless', bandId: 'z1', ductwork: null }, FIXTURE);
-    expect(est.status).toBe('ready');
-    expect([est.low, est.high]).toEqual([5, 8]);
-  });
-
-  it('sums included add-ons into both ends and "unsure" add-ons into the high end only', () => {
-    const est = estimateHeatPumpCost(
-      { ...base, ductwork: 'modify', panelUpgrade: 'unsure', backupHeat: 'yes', coldClimate: true },
-      FIXTURE,
-    );
-    expect(est.status).toBe('ready');
-    // low: 10 + 1 + 1 + 2 = 14; high: 20 + 2 + 3 + 1 + 4 = 30
-    expect([est.low, est.high]).toEqual([14, 30]);
-  });
-
-  it('multiplies per-ton add-ons by the band tonnage', () => {
-    const est = estimateHeatPumpCost({ ...base, ductwork: 'new' }, FIXTURE);
-    // base 10–20 + new ducts 3 tons × 4–6
-    expect([est.low, est.high]).toEqual([22, 38]);
-  });
-
-  it('prices a 3-ton ducted swap from the verified HVAC.com row in the live data', () => {
-    const est = estimateHeatPumpCost(base, HEAT_PUMP_COST_DATA);
-    expect(est.status).toBe('ready');
+  it('prices a 3-ton ducted swap from the HVAC.com row', () => {
+    const est = estimateHeatPumpCost(base);
+    expect(est.status).toBe('range');
+    if (est.status !== 'range') return;
     expect([est.low, est.high]).toEqual([10000, 14000]);
-    const withDucts = estimateHeatPumpCost({ ...base, ductwork: 'new' }, HEAT_PUMP_COST_DATA);
-    expect([withDucts.low, withDucts.high]).toEqual([16000, 23000]);
+    expect(est.lines[0]?.sourceName).toContain('HVAC.com');
+  });
+
+  it('adds new ductwork at $2,000–$3,000 per ton', () => {
+    const est = estimateHeatPumpCost({ ...base, ductwork: 'new' });
+    if (est.status !== 'range') throw new Error('expected range');
+    expect([est.low, est.high]).toEqual([16000, 23000]);
+  });
+
+  it('uses injected bands for the arithmetic', () => {
+    const fixture: SizeBand[] = [{ ...DUCTED_BANDS[0]!, id: 'x', tons: 1, range: { ...DUCTED_BANDS[0]!.range, low: 10, high: 20 } }];
+    const est = estimateHeatPumpCost({ ...base, bandId: 'x', ductwork: 'new' }, fixture);
+    if (est.status !== 'range') throw new Error('expected range');
+    expect([est.low, est.high]).toEqual([2010, 3020]);
   });
 
   it('positions a quote below, within, or above the range', () => {
-    const at = (quote: number) => estimateHeatPumpCost({ ...base, quote }, FIXTURE).quotePosition;
-    expect(at(5)).toBe('below');
-    expect(at(15)).toBe('within');
-    expect(at(25)).toBe('above');
+    const at = (quote: number) => {
+      const e = estimateHeatPumpCost({ ...base, quote });
+      return e.status === 'range' ? e.quotePosition : null;
+    };
+    expect(at(9000)).toBe('below');
+    expect(at(12000)).toBe('within');
+    expect(at(15000)).toBe('above');
   });
 
-  it('never shows a total while any needed range is unverified', () => {
-    const est = estimateHeatPumpCost({ ...base, bandId: 't5', quote: 15000 }, HEAT_PUMP_COST_DATA);
-    expect(est.status).toBe('pending');
-    expect(est.low).toBeNull();
-    expect(est.quotePosition).toBeNull();
-    expect(est.pendingLabels.length).toBeGreaterThan(0);
-    expect(est.questions.length).toBeGreaterThan(0);
+  it('shows the EnergySage ductless average with its sample note, never a zone split', () => {
+    const est = estimateHeatPumpCost({ ...base, systemType: 'ductless', bandId: null, ductwork: null, quote: 31148 });
+    expect(est.status).toBe('reference');
+    if (est.status !== 'reference') return;
+    expect(est.average).toBe(ENERGYSAGE_DUCTLESS.avgBeforeIncentives);
+    expect(est.sampleNote).toContain('Massachusetts');
+    expect(est.quoteVsAveragePct).toBe(20);
+    expect(est.quoteNote).toContain('20% above');
   });
 
-  it('caps installer questions at 4 and tailors them to the inputs', () => {
-    const est = estimateHeatPumpCost(
-      { ...base, systemType: 'geothermal', panelUpgrade: 'yes', coldClimate: true, backupHeat: 'yes' },
-      FIXTURE,
-    );
+  it('lists unpriced scope items as not included instead of placeholder prices', () => {
+    const est = estimateHeatPumpCost({ ...base, panelUpgrade: 'unsure', backupHeat: 'yes', coldClimate: true });
+    expect(est.notIncluded).toHaveLength(3);
+    expect(JSON.stringify(est)).not.toMatch(/pending|to be verified|not yet verified/i);
+  });
+
+  it('caps installer questions at 4 and tailors them', () => {
+    const est = estimateHeatPumpCost({ ...base, panelUpgrade: 'yes', coldClimate: true, backupHeat: 'yes' });
     expect(est.questions).toHaveLength(4);
-    expect(est.questions.some((q) => q.includes('loop type'))).toBe(true);
+    expect(est.questions.some((q) => q.includes('panel'))).toBe(true);
   });
 });
 
@@ -105,6 +91,9 @@ describe('built /heat-pump-replacement-cost/ (merged page)', () => {
 
   it('has one H1, FAQ schema, the estimator form, and substantive copy', () => {
     const html = fs.readFileSync(htmlPath, 'utf-8');
+    expect(html).not.toMatch(/pending source|not yet verified|to be verified/i);
+    expect(html).not.toContain('$6,000 to $22,000');
+    expect(html).not.toContain('whole-home');
     expect(html.match(/<h1[\s>]/g) ?? []).toHaveLength(1);
     expect(html).toContain('"@type":"FAQPage"');
     expect(html).toContain('id="hp-form"');
