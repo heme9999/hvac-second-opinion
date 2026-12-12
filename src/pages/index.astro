@@ -17,7 +17,7 @@ const FAQ_ITEMS = [
   {
     question: 'Why does an R-22 system over 12 years old trigger a replacement flag?',
     answer:
-      'Under EPA Clean Air Act regulations, production and import of R-22 stopped completely on January 1, 2020, and new R-22 equipment was banned starting in 2010. Only recovered and reclaimed R-22 remains for servicing, making leak repairs expensive and risky on older units.',
+      'EPA ended the production and import of new R-22 on January 1, 2020. Existing R-22 systems can still be used and legally serviced, but only with recovered and reclaimed R-22 or R-22 produced before 2020, so repeatedly recharging a leaking older unit is costly and risky.',
   },
   {
     question: 'Is my HVAC quote too high if it does not list permits or a line set?',
@@ -179,7 +179,7 @@ const faqSchema = {
           </tr>
           <tr>
             <th scope="row">R-22 Production &amp; Import</th>
-            <td>Banned Jan 1, 2020 (new equipment banned since 2010); <a href={OFFICIAL_SOURCES.epaAim} target="_blank" rel="noopener noreferrer">AIM Act</a> covers R-410A phasedown</td>
+            <td>Production and import of new R-22 ended Jan 1, 2020; existing systems may still be serviced with recovered/reclaimed or pre-2020 R-22; <a href={OFFICIAL_SOURCES.epaAim} target="_blank" rel="noopener noreferrer">AIM Act</a> covers R-410A phasedown</td>
             <td><a href={OFFICIAL_SOURCES.epaR22} target="_blank" rel="noopener noreferrer">U.S. EPA ODS Phaseout</a></td>
           </tr>
           <tr>

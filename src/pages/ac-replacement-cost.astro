@@ -1,22 +1,35 @@
 ---
+import {
+  HVAC_COM_AC_2025,
+  HVAC_COM_AC_FIGURES,
+  TOH_2026_SURVEY_AC_AVERAGE,
+  TOH_3TON_AC_GAS_FURNACE,
+  TOH_AC_METHOD_NOTE,
+  TOH_AC_ONLY_BY_TON,
+  usd,
+} from '../config/acRepairCosts';
 import { OFFICIAL_SOURCES } from '../config/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const toh3 = TOH_AC_ONLY_BY_TON.find((r) => r.tons === '3 Ton')!;
+const hvacRange = `${usd(HVAC_COM_AC_FIGURES.rangeLow)}–${usd(HVAC_COM_AC_FIGURES.rangeHigh)}`;
+const toh3Range = `${usd(toh3.low)}–${usd(toh3.high)}`;
+const furnaceRange = `${usd(TOH_3TON_AC_GAS_FURNACE.low)}–${usd(TOH_3TON_AC_GAS_FURNACE.high)}`;
 
 const FAQ_ITEMS = [
   {
     question: 'What is the average central AC replacement cost in 2026?',
-    answer:
-      'Most U.S. homeowners pay between $5,000 and $8,000 installed for a standard central AC replacement (condenser plus matched evaporator coil), with total projects spanning $3,500 to $14,000 depending on tonnage, SEER2 tier, and local labor. Pairing a new central AC with a gas furnace typically brings the full split-system total to $8,000–$17,000.',
+    answer: `Published figures differ by method. This Old House's cost model (updated September 2026) puts a 3-ton AC-only replacement at ${usd(toh3.average)} on average (${toh3Range}) for a 1,700 sq. ft. home, and its 2026 HVAC survey reports homeowners paid ${usd(TOH_2026_SURVEY_AC_AVERAGE)} on average to replace central air. HVAC.com's guide published March 1, 2025 cites ${hvacRange}, with ${usd(HVAC_COM_AC_FIGURES.average3Ton)} for a 3-ton unit in a 2,000 sq. ft. home. On the same This Old House page, a separate estimate for AC plus a gas furnace averages ${usd(TOH_3TON_AC_GAS_FURNACE.average)} (${furnaceRange}); the difference between the two averages is not the cost of adding a furnace, so ask for an itemized quote.`,
   },
   {
-    question: 'Why does a 3-ton central AC quote vary by $3,000 or more between contractors?',
+    question: 'Why do central AC replacement quotes vary so much between contractors?',
     answer:
-      'Large spreads usually come from equipment staging (single-stage vs. two-stage or variable-speed inverter), SEER2 efficiency tier, and whether permits, a new copper line set, EPA Section 608 recovery, plenum transitions, and thermostat wiring are included in writing rather than billed as change orders.',
+      'Large spreads usually come from equipment staging (single-stage vs. two-stage or variable-speed), SEER2 tier, and whether permits, a new line set, EPA Section 608 refrigerant recovery, plenum transitions, and thermostat wiring are included in writing rather than billed later as change orders. Ask every bidder to itemize the same scope so the totals are comparable.',
   },
   {
     question: 'Should I replace only the outdoor AC condenser or the indoor coil too?',
     answer:
-      'Replacing only the outdoor condenser while leaving an older indoor evaporator coil often voids the AHRI matched-system rating, hurts actual SEER2 performance, and can cause premature compressor failure—especially when transitioning away from R-22 or R-410A to newer A2L refrigerants like R-454B or R-32.',
+      'Replacing only the outdoor condenser while leaving an older indoor evaporator coil can break the AHRI-matched combination the efficiency rating depends on, and newer refrigerants such as R-454B or R-32 need compatible indoor components. Ask the installer for the AHRI certificate number of the exact outdoor unit, coil, and furnace or air handler being quoted.',
   },
 ] as const;
 
@@ -35,8 +48,8 @@ const faqSchema = {
 ---
 
 <BaseLayout
-  title="AC Replacement Cost (2026) — Prices by Tonnage & SEER2"
-  description="AC replacement cost in 2026 averages $5,000–$8,000 installed ($3,500–$14,000 range). Compare central AC prices by tonnage, SEER2 tier, and hidden scope."
+  title="AC Replacement Cost (2026) — Sourced Prices by Tonnage"
+  description={`AC replacement cost: This Old House puts a 3-ton AC-only swap at ${usd(toh3.average)} on average (${toh3Range}, 2026); HVAC.com's 2025 guide cites ${hvacRange}.`}
   canonicalPath="/ac-replacement-cost/"
   structuredData={faqSchema}
 >
@@ -47,273 +60,168 @@ const faqSchema = {
   <article class="prose">
     <h1>AC Replacement Cost (2026): Installed Prices by Tonnage</h1>
     <p class="guide-meta">
-      Last updated: <time datetime="2026-12-07">December 7, 2026</time> · Benchmarks synthesized from <em>This Old House</em>, <em>HVAC.com</em>, and <em>DOE 10 CFR 430.32</em>
+      Last updated: <time datetime="2026-12-12">December 12, 2026</time> · Prices from <em>This Old House</em> (updated 2026) and <em>HVAC.com</em> (2025 guide); efficiency rules from <em>DOE 10 CFR 430.32</em>, which sets minimums, not prices
     </p>
     <p class="intro-lead">
-      In 2026, central <strong>AC replacement cost</strong> in the United States typically falls between <strong>$3,500 and $14,000</strong>, with most standard residential swaps landing around <strong>$5,000 to $8,000 installed</strong> (equipment, standard labor, and removal of the old unit). Use the tonnage sheet below to sanity-check your contractor’s bid, then plug your exact repair and replacement quotes into our <a href="/">HVAC Replacement Cost Calculator</a>.
+      Published <strong>AC replacement cost</strong> benchmarks disagree depending on how they are built. This Old House's 2026 cost model puts a 3-ton, AC-only replacement at <strong>{usd(toh3.average)}</strong> on average (<strong>{toh3Range}</strong>), and its 2026 HVAC survey reports an average of <strong>{usd(TOH_2026_SURVEY_AC_AVERAGE)}</strong> paid to replace central air. HVAC.com's guide, published March 1, 2025, cites <strong>{hvacRange}</strong>. Use these as reference points, then check your own written bid in our <a href="/">HVAC Replacement Cost Calculator</a> (Form HSO-01).
     </p>
 
-    <h2>Central AC Replacement Cost by Tonnage (2026)</h2>
+    <h2>Central AC Replacement Cost by Tonnage</h2>
     <p>
-      Air conditioners are priced primarily by cooling capacity measured in tons (1 ton = 12,000 Btu/h). Square-footage ranges below are rough screening guides only; your installer should confirm exact tonnage with an ACCA Manual J heat-gain calculation rather than guessing from floor area.
+      Air conditioners are sized in tons (1 ton = 12,000 Btu/h). The figures below are This Old House's AC-only rows, each from its own tonnage page and each priced for the reference home size that page states. Your installer should confirm the size you need with an <a href={OFFICIAL_SOURCES.accaManualJ} target="_blank" rel="noopener noreferrer">ACCA Manual J</a> load calculation rather than floor area.
     </p>
 
     <div tabindex="0" role="region" aria-labelledby="ac-tonnage-caption" class="table-wrapper">
       <table class="estimate-table">
-        <caption id="ac-tonnage-caption">2026 Central AC Installed Cost Ranges by Tonnage (Condenser + Matched Coil)</caption>
+        <caption id="ac-tonnage-caption">Central AC-Only Replacement Cost by Tonnage (This Old House, Updated 2026)</caption>
         <thead>
           <tr>
             <th>Unit Size</th>
             <th>Cooling Capacity</th>
-            <th>Typical Home Size</th>
-            <th>Installed Cost Range</th>
+            <th>Average (Range)</th>
+            <th>Source &amp; Reference Home</th>
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <th scope="row">1.5 Ton</th>
-            <td class="tabular">18,000 Btu/h</td>
-            <td>600 – 900 sq. ft.</td>
-            <td class="tabular">$2,000 – $5,000</td>
-          </tr>
-          <tr>
-            <th scope="row">2.0 Ton</th>
-            <td class="tabular">24,000 Btu/h</td>
-            <td>1,000 – 1,200 sq. ft.</td>
-            <td class="tabular">$2,500 – $5,500</td>
-          </tr>
-          <tr>
-            <th scope="row">2.5 Ton</th>
-            <td class="tabular">30,000 Btu/h</td>
-            <td>1,300 – 1,500 sq. ft.</td>
-            <td class="tabular">$2,700 – $6,000</td>
-          </tr>
-          <tr>
-            <th scope="row">3.0 Ton</th>
-            <td class="tabular">36,000 Btu/h</td>
-            <td>1,600 – 1,800 sq. ft.</td>
-            <td class="tabular">$3,000 – $6,500</td>
-          </tr>
-          <tr>
-            <th scope="row">3.5 Ton</th>
-            <td class="tabular">42,000 Btu/h</td>
-            <td>1,900 – 2,100 sq. ft.</td>
-            <td class="tabular">$3,100 – $7,000</td>
-          </tr>
-          <tr>
-            <th scope="row">4.0 Ton</th>
-            <td class="tabular">48,000 Btu/h</td>
-            <td>2,200 – 2,500 sq. ft.</td>
-            <td class="tabular">$3,500 – $7,500</td>
-          </tr>
-          <tr>
-            <th scope="row">5.0 Ton</th>
-            <td class="tabular">60,000 Btu/h</td>
-            <td>2,600 – 3,000+ sq. ft.</td>
-            <td class="tabular">$4,000 – $10,000+</td>
-          </tr>
+          {TOH_AC_ONLY_BY_TON.map((row) => (
+            <tr>
+              <th scope="row">{row.tons}</th>
+              <td class="tabular">{row.btu}</td>
+              <td class="tabular">{usd(row.average)} ({usd(row.low)} – {usd(row.high)})</td>
+              <td>
+                <a href={row.source.url} target="_blank" rel="noopener noreferrer">{row.source.publisher}</a>, {row.source.sourceDate}; {row.referenceHome} home
+              </td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>
     <p class="field-note">
-      Lower figures reflect baseline single-stage SEER2 equipment reusing healthy existing ductwork and an operational furnace/air handler in lower-cost labor markets. Higher figures reflect high-SEER2 multi-stage or variable-speed units, metro labor rates, and complex attic or tight-closet installs.
+      {TOH_AC_METHOD_NOTE} We show only the sizes with their own published figure. If your Manual J load calculation points to a 2.5-, 3.5-, or 4-ton system, ask two or three local contractors for itemized quotes for that exact size rather than estimating from the rows above. For comparison, <a href={HVAC_COM_AC_2025.url} target="_blank" rel="noopener noreferrer">HVAC.com</a> ({HVAC_COM_AC_2025.sourceDate}) gives {usd(HVAC_COM_AC_FIGURES.average3Ton)} for a {HVAC_COM_AC_FIGURES.note}
     </p>
 
-    <h2>AC-Only Swap vs. Full HVAC System Replacement</h2>
+    <h2>AC-Only Swap vs. AC + Furnace Replacement</h2>
     <p>
-      Many homeowners get shocked when a quote arrives at $11,500 after reading a $6,000 central AC average online. The most common reason is scope: replacing only the cooling side costs far less than replacing a matched central AC and gas furnace together.
+      The most common reason two quotes for "a new AC" are far apart is scope: replacing only the cooling side is a different job from replacing a matched central AC and gas furnace together. This Old House's 3-ton page lists both:
     </p>
     <div tabindex="0" role="region" aria-labelledby="ac-scope-caption" class="table-wrapper">
       <table class="estimate-table">
-        <caption id="ac-scope-caption">2026 Installed Cost Comparison by Replacement Scope</caption>
+        <caption id="ac-scope-caption">Replacement Cost by Scope, 3-Ton System, 1,700 sq. ft. Home (This Old House, Updated 09/01/2026)</caption>
         <thead>
           <tr>
             <th>Project Scope</th>
-            <th>Typical Installed Range</th>
-            <th>When It Applies</th>
+            <th>Average (Range)</th>
+            <th>What to Check on Your Quote</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <th scope="row">Central AC Only (Standard 14–16 SEER2)</th>
-            <td class="tabular">$3,500 – $7,500</td>
-            <td>Existing furnace or air handler is under 10 years old and blower-compatible</td>
+            <th scope="row">Central AC only</th>
+            <td class="tabular">{usd(toh3.average)} ({usd(toh3.low)} – {usd(toh3.high)})</td>
+            <td>Confirm the existing furnace or air handler is compatible with the new coil and refrigerant</td>
           </tr>
           <tr>
-            <th scope="row">Central AC Only (High-Efficiency 17–20+ SEER2)</th>
-            <td class="tabular">$8,500 – $12,000+</td>
-            <td>Two-stage or variable-speed inverter systems in long cooling-season climates</td>
+            <th scope="row">Central AC + gas furnace</th>
+            <td class="tabular">{usd(TOH_3TON_AC_GAS_FURNACE.average)} ({usd(TOH_3TON_AC_GAS_FURNACE.low)} – {usd(TOH_3TON_AC_GAS_FURNACE.high)})</td>
+            <td>Ask for separate line items for the furnace, coil, and condenser</td>
           </tr>
           <tr>
-            <th scope="row">Full Split System (Central AC + Gas Furnace)</th>
-            <td class="tabular">$8,000 – $17,000</td>
-            <td>Both furnace and AC are 14+ years old or blower cannot support new coil</td>
+            <th scope="row">Higher-efficiency equipment</th>
+            <td>No verified national figure</td>
+            <td>Ask each bidder to price a baseline and an upgraded model side by side</td>
           </tr>
           <tr>
-            <th scope="row">Ductwork Sealing or Modification Add-On</th>
-            <td class="tabular">+$1,000 – $2,700+</td>
-            <td>Undersized return, leaky plenum, or high static pressure discovered during sizing</td>
+            <th scope="row">Ductwork sealing or changes</th>
+            <td>No verified national figure</td>
+            <td>Require measured static pressure and a written description of the duct work</td>
           </tr>
         </tbody>
       </table>
     </div>
+    <p class="field-note">
+      Source: <a href={toh3.source.url} target="_blank" rel="noopener noreferrer">This Old House, How Much Does a 3-Ton Air Conditioner Cost?</a> ({toh3.source.sourceDate}). The two rows are separate estimates, each with its own wide range, so the gap between their averages is not the price of adding a furnace to an AC-only job. If you need both, get a quote that itemizes the furnace, coil, and condenser. We did not find a verifiable national figure for efficiency upgrades or duct work, so we do not publish one.
+    </p>
 
-    <h2>Regional AC Replacement Cost: Northeast vs. Southeast vs. Southwest</h2>
+    <h2>Regional Differences: What DOE Rules Change (and What They Don't)</h2>
     <p>
-      Two identical 3-ton central AC swaps can price $2,000 apart depending on which <a href={OFFICIAL_SOURCES.doeSeer2} target="_blank" rel="noopener noreferrer">DOE 10 CFR 430.32</a> climate region you live in. Federal efficiency floors, local permit and licensing fees, attic vs. basement equipment access, and regional technician labor rates all stack directly onto the final invoice.
+      The federal rule in <a href={OFFICIAL_SOURCES.doeSeer2} target="_blank" rel="noopener noreferrer">DOE 10 CFR 430.32</a> sets the minimum efficiency a split-system AC must meet, and in the Southeast and Southwest that minimum is higher. It does not set prices. Local labor rates, permit fees, and how hard the equipment is to reach also move the final invoice, but we found no verified national source that prices those regional differences, so this table lists only the federal minimums.
     </p>
     <div tabindex="0" role="region" aria-labelledby="ac-region-caption" class="table-wrapper">
       <table class="estimate-table">
-        <caption id="ac-region-caption">2026 Regional Central AC Cost Drivers &amp; DOE 10 CFR 430.32 Minimums (3-Ton Benchmark)</caption>
+        <caption id="ac-region-caption">Federal Minimums for Split-System Central ACs (10 CFR 430.32(c)(5)–(6))</caption>
         <thead>
           <tr>
             <th>DOE Region</th>
-            <th>Federal Minimum (Split AC)</th>
-            <th>Typical 3-Ton Installed Band</th>
-            <th>Primary Local Cost Drivers</th>
+            <th>Minimum (Split AC)</th>
+            <th>What to Check on Your Quote</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <th scope="row">Northeast / North</th>
+            <th scope="row">North (national minimum)</th>
             <td class="tabular">13.4 SEER2</td>
-            <td class="tabular">$5,800 – $9,500</td>
-            <td>Higher metro labor rates, municipal permits, tight basements or older retrofits</td>
+            <td>Higher-SEER2 equipment is optional; ask for the price difference in writing</td>
           </tr>
           <tr>
-            <th scope="row">Southeast (Humid)</th>
-            <td class="tabular">14.3 SEER2 (&lt;45k) / 13.8 SEER2 (≥45k)</td>
-            <td class="tabular">$4,800 – $8,200</td>
-            <td>Long humid cooling seasons, hot attic air handlers, condensate &amp; duct sealing</td>
+            <th scope="row">Southeast</th>
+            <td class="tabular">14.3 SEER2 (&lt;45,000 Btu/h) / 13.8 SEER2 (≥45,000 Btu/h)</td>
+            <td>Confirm the matched combination is rated at or above the regional level</td>
           </tr>
           <tr>
-            <th scope="row">Southwest (Hot / Dry)</th>
-            <td class="tabular">14.3 / 13.8 SEER2 + 11.7 / 11.2 EER2</td>
-            <td class="tabular">$5,400 – $9,200</td>
-            <td>Mandatory EER2 peak-heat rating, rooftop package crane fees, high-ambient load</td>
+            <th scope="row">Southwest (AZ, CA, NV, NM)</th>
+            <td class="tabular">14.3 / 13.8 SEER2 plus an EER2 minimum</td>
+            <td>Ask for the certified SEER2 and EER2 of the exact combination quoted</td>
           </tr>
         </tbody>
       </table>
     </div>
     <p class="field-note">
-      Under DOE 10 CFR 430.32, Southwest states (AZ, CA, NM, NV) enforce both SEER2 and peak-temperature EER2 thresholds (11.7 EER2 below 45,000 Btu/h for units under 15.2 SEER2, or 9.8 EER2 at 15.2+ SEER2), which eliminates cheaper entry-level condensers sold in northern states.
+      In the Southwest, split-system ACs below 45,000 Btu/h must also meet 11.7 EER2 if their certified SEER2 is under 15.2, or 9.8 EER2 at 15.2 SEER2 and above; at 45,000 Btu/h and above the figures are 11.2 EER2 and 9.8 EER2. Under 10 CFR 430.32(c)(6)(ii), an outdoor unit model with a certified combination rated below the regional level cannot be installed in that region. Checked against eCFR, Title 10 up to date as of December 10, 2026.
     </p>
 
-    <h2>Tonnage vs. Home Layout: Why Square Footage Alone Misleads</h2>
+    <h2>Sizing: Why Square Footage Alone Misleads</h2>
     <p>
-      Many rough rules of thumb quote “1 ton per 500–600 square feet,” yet two 1,800-square-foot homes rarely share the same cooling load. Ceiling height, attic insulation, west-facing glass, air leakage, and whether ducts run through a 130°F unconditioned attic can shift required capacity by a full ton—changing both the upfront equipment bill and indoor humidity control.
+      Floor area is a weak predictor of cooling load. Ceiling height, attic insulation, west-facing glass, air leakage, and whether ducts run through an unconditioned attic all change the load a Manual J calculation will find, and with it the size, equipment price, and humidity control you get.
     </p>
-    <div tabindex="0" role="region" aria-labelledby="ac-layout-caption" class="table-wrapper">
-      <table class="estimate-table">
-        <caption id="ac-layout-caption">Illustrative Tonnage Shift by Home Type &amp; Envelope (Always Verify via ACCA Manual J)</caption>
-        <thead>
-          <tr>
-            <th>Home Profile &amp; Floorplan</th>
-            <th>Floor Area</th>
-            <th>Likely Manual J Size</th>
-            <th>Key Sizing &amp; Cost Implication</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">Tight, shaded 1-story ranch (North)</th>
-            <td>1,600 – 1,900 sq. ft.</td>
-            <td class="tabular">2.0 – 2.5 Ton</td>
-            <td>Downsizing from an old 3-ton unit cuts upfront cost and improves dehumidification</td>
-          </tr>
-          <tr>
-            <th scope="row">Typical suburban 2-story (Mixed / SE)</th>
-            <td>1,800 – 2,200 sq. ft.</td>
-            <td class="tabular">3.0 – 3.5 Ton</td>
-            <td>Return duct sizing to upstairs bedrooms often matters more than extra tonnage</td>
-          </tr>
-          <tr>
-            <th scope="row">Sun-exposed 2-story stucco (Southwest)</th>
-            <td>2,200 – 2,600 sq. ft.</td>
-            <td class="tabular">4.0 – 4.5 Ton</td>
-            <td>High afternoon solar gain; two-stage equipment helps manage swing-season runtime</td>
-          </tr>
-          <tr>
-            <th scope="row">Large or vaulted-ceiling home (3,000+ sq. ft.)</th>
-            <td>2,800 – 3,400 sq. ft.</td>
-            <td class="tabular">5.0 Ton or Dual-Zone</td>
-            <td>Single 5-ton systems need large trunks; two smaller split systems often outperform one</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
     <p>
-      Oversizing by even half a ton to “be safe” is one of the costliest mistakes in residential AC replacement: an oversized condenser cools the thermostat quickly, shuts off before pulling moisture out of the air, short-cycles the compressor, and forces you to pay more upfront for worse comfort. Insist on a written <a href="/guides/how-to-vet-hvac-contractor/">ACCA Manual J load calculation</a> before locking in tonnage.
+      Oversizing "to be safe" is a common and expensive mistake: an oversized unit satisfies the thermostat quickly, shuts off before it removes much moisture, short-cycles the compressor, and costs more upfront. Insist on a written <a href="/guides/how-to-vet-hvac-contractor/">ACCA Manual J load calculation</a> before agreeing to a tonnage, and if two bidders propose different sizes, ask each to show the load numbers behind their choice.
     </p>
 
-    <h2>SEER2 Efficiency Tier Price Spread: 14.3 vs. 16 vs. 18 SEER2</h2>
+    <h2>SEER2 Efficiency Tiers: Checking the Upgrade Premium Yourself</h2>
     <p>
-      Stepping up from a baseline 14.3 SEER2 condenser to a 16 or 18 SEER2 inverter model adds real hardware cost—larger coils, multi-stage or variable-speed compressors, and communicating controls. You can check the exact theoretical cooling energy reduction using the ratio <code>1 − (old SEER2 ÷ new SEER2)</code>: moving from 14.3 to 16 SEER2 cuts cooling electricity use by roughly <strong>10.6%</strong>, and moving from 14.3 to 18 SEER2 cuts it by roughly <strong>20.6%</strong>.
+      Moving from a baseline 14.3 SEER2 condenser to a 16 or 18 SEER2 model usually means two-stage or variable-speed equipment, and the price difference varies widely by brand and installer. We found no verified national figure for that premium, so compare the two prices on your own quotes. The cooling-energy side is simple arithmetic: <code>1 − (old SEER2 ÷ new SEER2)</code>.
     </p>
-    <div tabindex="0" role="region" aria-labelledby="ac-seer2-caption" class="table-wrapper">
-      <table class="estimate-table">
-        <caption id="ac-seer2-caption">2026 Central AC Price Spread &amp; Cooling Savings by SEER2 Tier (3-Ton AC-Only Benchmark)</caption>
-        <thead>
-          <tr>
-            <th>Efficiency Tier</th>
-            <th>Typical Staging</th>
-            <th>Installed Price Spread vs. 14.3</th>
-            <th>Cooling kWh Cut vs. 14.3</th>
-            <th>Where It Usually Pays Back</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">14.3 SEER2 (Baseline)</th>
-            <td>Single-stage</td>
-            <td class="tabular">Baseline ($4,800 – $7,000)</td>
-            <td class="tabular">—</td>
-            <td>Northeast/Midwest homes with &lt;1,000 cooling hours/yr or short stays</td>
-          </tr>
-          <tr>
-            <th scope="row">16 SEER2 (Mid-Tier)</th>
-            <td>Two-stage</td>
-            <td class="tabular">+$1,200 – $2,200</td>
-            <td class="tabular">~10.6%</td>
-            <td>Southeast/Southwest homes wanting quieter runtime and better humidity removal</td>
-          </tr>
-          <tr>
-            <th scope="row">18+ SEER2 (Premium)</th>
-            <td>Variable-speed inverter</td>
-            <td class="tabular">+$3,000 – $5,000+</td>
-            <td class="tabular">~20.6%+</td>
-            <td>Long-stay Sun Belt homes with high electric rates (&gt;$0.18/kWh) or utility rebates</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="field-note">
-      Example payback check: If a northern home spends $500/yr on summer AC electricity, a 20.6% cut from 14.3 to 18 SEER2 saves only ~$103/yr—taking over 25 years to recover a $3,500 upgrade premium. In a hot southern market spending $1,600/yr on cooling, that same 20.6% cut saves ~$330/yr (~10–11 year payback, faster with local utility rebates).
+    <ul>
+      <li><strong>14.3 → 16 SEER2:</strong> about <strong>10.6%</strong> less cooling electricity at the same load.</li>
+      <li><strong>14.3 → 18 SEER2:</strong> about <strong>20.6%</strong> less cooling electricity at the same load.</li>
+    </ul>
+    <p>
+      To estimate payback, divide the quoted price difference by (your annual cooling electricity cost × that percentage). Your summer utility bills give you the cooling cost; the two quotes give you the premium. Enter the yearly savings as "Expected yearly energy savings" in our <a href="/">calculator</a> to see whether the upgrade changes the repair-or-replace verdict.
     </p>
 
-    <h2>Four Factors That Move an AC Replacement Quote in 2026</h2>
+    <h2>Four Factors That Move an AC Replacement Quote</h2>
     <ol>
       <li>
-        <strong>DOE Regional SEER2 Minimums:</strong> Under <a href={OFFICIAL_SOURCES.doeSeer2} target="_blank" rel="noopener noreferrer">DOE 10 CFR 430.32</a> (effective January 1, 2023), split central ACs must meet at least <strong>13.4 SEER2</strong> in the North and <strong>14.3 SEER2</strong> in the Southeast and Southwest below 45,000 Btu/h (<strong>13.8 SEER2</strong> at 45,000 Btu/h and above). See our <a href="/guides/seer2-explained/">SEER2 Explained guide</a> to check whether paying extra for 16–18 SEER2 pays back on your summer utility bill.
+        <strong>DOE regional SEER2 minimums:</strong> Under <a href={OFFICIAL_SOURCES.doeSeer2} target="_blank" rel="noopener noreferrer">10 CFR 430.32</a>, split-system central ACs manufactured on or after January 1, 2023 must meet at least <strong>13.4 SEER2</strong>; those installed in the Southeast or Southwest must meet <strong>14.3 SEER2</strong> below 45,000 Btu/h (<strong>13.8 SEER2</strong> at 45,000 Btu/h and above). See our <a href="/guides/seer2-explained/">SEER2 Explained guide</a>.
       </li>
       <li>
-        <strong>A2L Refrigerant Transition (R-454B &amp; R-32):</strong> With virgin <a href={OFFICIAL_SOURCES.epaR22} target="_blank" rel="noopener noreferrer">R-22</a> banned since January 1, 2020 and R-410A phasing down under the <a href={OFFICIAL_SOURCES.epaAim} target="_blank" rel="noopener noreferrer">EPA AIM Act</a>, new 2026 central AC systems use A2L refrigerants (R-454B or R-32) with leak-mitigation sensors. If you are replacing an older R-22 unit, budget for a new copper line set rather than a quick flush. Read our <a href="/guides/r22-refrigerant/">R-22 Phase-Out guide</a> for details.
+        <strong>Refrigerant:</strong> EPA ended the production and import of new <a href={OFFICIAL_SOURCES.epaR22Homeowners} target="_blank" rel="noopener noreferrer">HCFC-22 (R-22)</a> on January 1, 2020. Existing R-22 systems can still be used and serviced with recovered and reclaimed R-22 or R-22 produced before 2020, and EPA does not require homeowners to replace them. R-410A is being phased down under the <a href={OFFICIAL_SOURCES.epaAim} target="_blank" rel="noopener noreferrer">EPA AIM Act</a>, and newer systems use lower-GWP refrigerants such as R-454B or R-32. Ask which refrigerant the quoted model uses and whether your existing line set can be reused. More in our <a href="/guides/r22-refrigerant/">R-22 guide</a>.
       </li>
       <li>
-        <strong>Installation Labor (40%–60% of the Bill):</strong> Professional labor covers mechanical permits, EPA Section 608 refrigerant recovery, brazing with nitrogen purge, vacuum pull-down, commissioning subcooling/superheat checks, and hauling away old equipment. A bid that looks $1,500 cheaper often omits these items—check every line using <a href="/guides/how-to-read-hvac-quote/">How to Read an HVAC Quote</a>.
+        <strong>Installation labor and scope:</strong> Labor covers permits, EPA Section 608 refrigerant recovery, brazing with a nitrogen purge, vacuum and commissioning checks, and haul-away of the old equipment. A lower bid often leaves some of these out. Check every line with <a href="/guides/how-to-read-hvac-quote/">How to Read an HVAC Quote</a>.
       </li>
       <li>
-        <strong>Rebate &amp; Tax Credit Reality in 2026:</strong> The federal <a href={OFFICIAL_SOURCES.irs25c} target="_blank" rel="noopener noreferrer">IRS Section 25C</a> tax credit expired after December 31, 2025, so do not let a salesperson discount a 2026 quote using an expired federal credit. Check <a href={OFFICIAL_SOURCES.dsire} target="_blank" rel="noopener noreferrer">DSIRE</a> for active state and local utility rebates instead.
+        <strong>Tax credits and rebates:</strong> The <a href={OFFICIAL_SOURCES.irs25c} target="_blank" rel="noopener noreferrer">IRS</a> says the Energy Efficient Home Improvement Credit (Section 25C) applies to improvements made through December 31, 2025, so a 2026 quote should not be discounted by that federal credit. Check <a href={OFFICIAL_SOURCES.dsire} target="_blank" rel="noopener noreferrer">DSIRE</a> for state and utility rebates instead.
       </li>
     </ol>
 
     <h2>Worked Example: $1,800 Coil Repair vs. $7,200 3-Ton AC Replacement</h2>
     <div class="source-callout">
       <p style="margin-bottom: 0.5rem;">
-        <strong>Scenario:</strong> A homeowner with a 13-year-old 3-ton R-410A central AC receives a <strong>$1,800</strong> evaporator coil repair quote and a <strong>$7,200</strong> matched 14.3 SEER2 AC-only replacement quote, planning to stay 5 more years.
+        <strong>Hypothetical scenario:</strong> A homeowner with a 13-year-old 3-ton R-410A central AC receives a <strong>$1,800</strong> evaporator coil repair quote and a <strong>$7,200</strong> AC-only replacement quote, and plans to stay 5 more years. (These are example quotes, not market prices.)
       </p>
       <p style="margin-bottom: 0.5rem;">
-        <strong>Math check:</strong> Check A ($5,000 rule) = 13 × $1,800 = <strong>$23,400</strong> (triggers replace). Check B (50% rule) = $1,800 ÷ $7,200 = <strong>25%</strong> (below 50%). Check C (R-22) is clear. Under Check D with $350/yr expected future repairs and $80/yr SEER2 savings, 5-year repair holding cost ($3,550) still beats replacement ($6,800)—making this a classic <strong>Borderline</strong> case where getting two more bids matters.
+        <strong>Math check:</strong> Check A ($5,000 rule) = 13 × $1,800 = <strong>$23,400</strong> (triggers replace). Check B (50% rule) = $1,800 ÷ $7,200 = <strong>25%</strong> (below 50%). Check C (R-22) is clear. Under Check D with $350/yr expected future repairs and $80/yr energy savings, the 5-year repair holding cost ($3,550) still beats replacement ($6,800), making this a <strong>Borderline</strong> case where getting two more bids matters.
       </p>
       <p style="margin-bottom: 0;">
         <a href="/#rep=1800&repl=7200&age=13&ref=r410a&stay=5&frep=350&esav=80">Load this exact $1,800 vs. $7,200 scenario in the HVAC Replacement Cost Calculator →</a>
@@ -324,7 +232,7 @@ const faqSchema = {
     <ul>
       <li><a href="/">HVAC Replacement Cost Calculator</a> — Run the 4-check repair vs. replace audit on your own quotes.</li>
       <li><a href="/heat-pump-replacement-cost/">Heat Pump Replacement Cost (2026)</a> — Compare switching from AC + furnace to an air-source heat pump.</li>
-      <li><a href="/hvac-repair-cost/">HVAC Repair Cost Guide (2026)</a> — Verify whether your repair quote is fair before replacing.</li>
+      <li><a href="/hvac-repair-cost/">HVAC Repair Cost Guide (2026)</a> — Check whether your repair quote is in line with published ranges before replacing.</li>
       <li><a href="/guides/how-to-vet-hvac-contractor/">How to Vet an HVAC Contractor</a> — Require Manual J sizing, AHRI numbers, and written labor warranties.</li>
     </ul>
 

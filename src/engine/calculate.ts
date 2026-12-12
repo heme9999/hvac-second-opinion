@@ -366,7 +366,7 @@ export function calculateSecondOpinion(inputs: CalculatorInputs): CalculationRes
       explanation: safetyFired
         ? 'Combustion-safety failures on the furnace side come before cost math. Do not run the furnace until a licensed technician has confirmed it is safe.'
         : r22Fired
-          ? 'EPA banned R-22 production and import on January 1, 2020. Systems over 12 years old using R-22 rely on scarce, expensive reclaimed refrigerant.'
+          ? 'EPA ended production and import of new R-22 on January 1, 2020. Systems over 12 years old using R-22 can only be recharged with recovered, reclaimed, or pre-2020 R-22, so repeated leak repairs are costly and risky.'
           : refrigerant === 'r22'
             ? 'System uses R-22 (phased out under EPA rules), though age is 12 or under; avoid sinking major money into refrigerant leaks.'
             : 'No R-22 hard flag triggered.',

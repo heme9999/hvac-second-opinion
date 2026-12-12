@@ -15,7 +15,8 @@ export const OFFICIAL_SOURCES = {
   doeSeer2:
     'https://www.ecfr.gov/current/title-10/chapter-II/subchapter-D/part-430/subpart-C/section-430.32',
   epaR22: 'https://www.epa.gov/ods-phaseout/phaseout-class-ii-ozone-depleting-substances',
-  epaAim: 'https://www.epa.gov/climate-hfcs-reduction',
+  epaR22Homeowners: 'https://www.epa.gov/ods-phaseout/homeowners-and-consumers-frequently-asked-questions',
+  epaAim:'https://www.epa.gov/climate-hfcs-reduction',
   energyStar:
     'https://www.energystar.gov/products/heating_cooling/heat_pumps_air_source/key_product_criteria',
   dsire: 'https://www.dsireusa.org/',
@@ -104,7 +105,7 @@ export const COST_PAGES: readonly CostPageLink[] = [
     badge: 'COST GUIDE 01 · CENTRAL AC',
     shortTitle: 'AC Replacement Cost (2026)',
     summary:
-      'Central AC installed prices from 1.5 to 5 tons, AC-only vs. full AC + furnace swaps, SEER2 tiers, and missing-scope traps.',
+      'Sourced central AC replacement figures for 1.5 to 5 tons, AC-only vs. AC + furnace scope, DOE SEER2 minimums, and missing-scope traps.',
   },
   {
     href: '/heat-pump-replacement-cost/',

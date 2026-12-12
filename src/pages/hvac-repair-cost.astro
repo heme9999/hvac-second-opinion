@@ -1,22 +1,36 @@
 ---
+import {
+  FIXR_AC_REPAIR_2026,
+  REPAIR_ROWS,
+  TOH_AC_REPAIR_2026,
+  TOH_REPAIR_OVERALL,
+  usd,
+} from '../config/acRepairCosts';
 import { OFFICIAL_SOURCES } from '../config/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const row = (item: string) => REPAIR_ROWS.find((r) => r.item === item)!;
+const diag = row('Diagnostic / service call fee');
+const labor = row('Hourly labor (regular)');
+const emergency = row('Hourly labor (emergency)');
+const capacitor = row('Capacitor replacement');
+const recharge = row('Refrigerant recharge');
+const coil = row('Evaporator coil replacement');
+const compressor = row('Compressor replacement');
+const typical = `${usd(TOH_REPAIR_OVERALL.typicalLow)}–${usd(TOH_REPAIR_OVERALL.typicalHigh)}`;
 
 const FAQ_ITEMS = [
   {
     question: 'What is a normal HVAC diagnostic and service call fee in 2026?',
-    answer:
-      'Most licensed U.S. HVAC contractors charge $75 to $200 for a standard weekday diagnostic visit, with regular labor running $75 to $150 per hour. Emergency, weekend, or after-hours calls commonly rise to $160–$250+ per hour. Some companies credit the diagnostic fee toward the repair if you approve the work.',
+    answer: `This Old House (updated March 2026) reports that many companies charge a flat diagnostic fee of about ${diag.range.replace(' – ', '–')}. Fixr (updated January 2026) puts regular HVAC labor at ${labor.range.replace(' – ', '–').replace(' / hr', '')} per hour and emergency service at ${emergency.range.replace(' – ', '–').replace(' / hr', '')} per hour. Ask in writing whether the diagnostic fee is credited toward the repair if you approve the work.`,
   },
   {
     question: 'When is an HVAC repair cost too high to justify fixing?',
-    answer:
-      'Single wear parts like capacitors ($150–$400) are almost always worth fixing on a safe system. Once a quote climbs above $1,500–$3,000 for an evaporator coil or compressor on a unit older than 12 years—especially an R-22 system—run the exact numbers through the $5,000 rule, 50% rule, and multi-year holding-cost check before approving the work.',
+    answer: `Wear parts like capacitors (${capacitor.range.replace(' – ', '–')} with labor, per This Old House) are usually worth fixing on a safe system. Evaporator coils (${coil.range.replace(' – ', '–')}) and compressors (${compressor.range.replace(' – ', '–')}) are large enough that, on an older unit or an R-22 system, you should run the exact quote through the $5,000 rule, the 50% rule, and the multi-year holding-cost check before approving the work.`,
   },
   {
     question: 'Why should I never pay for a refrigerant top-off without a leak check?',
-    answer:
-      'Residential HVAC systems are sealed closed loops; refrigerant is not consumed like motor oil. Paying $200–$600 for a recharge without locating and repairing the leak guarantees you will pay again next season—and on older R-22 systems, scarce reclaimed refrigerant makes repeated top-offs a money pit.',
+    answer: `Residential AC systems are sealed loops; refrigerant is not used up like motor oil, so low refrigerant means a leak. Fixr lists a refrigerant recharge at ${recharge.range.replace(' – ', '–')}, and paying for one without locating and repairing the leak means you will likely pay again. On an R-22 system, EPA says servicing relies on recovered and reclaimed R-22 or R-22 produced before 2020, since new production and import ended on January 1, 2020.`,
   },
 ] as const;
 
@@ -35,8 +49,8 @@ const faqSchema = {
 ---
 
 <BaseLayout
-  title="HVAC Repair Cost (2026) — Average Prices by Part & Labor"
-  description="HVAC repair cost in 2026 ranges from $150 for a capacitor to $3,000+ for a compressor. Check diagnostic fees, part prices, and when to replace instead."
+  title="HVAC Repair Cost (2026) — Sourced Prices by Part & Labor"
+  description={`HVAC repair cost in 2026: most AC repairs run ${typical} (This Old House); capacitors ${capacitor.range.replace(' – ', '–')}, coils ${coil.range.replace(' – ', '–')}, compressors ${compressor.range.replace(' – ', '–')}.`}
   canonicalPath="/hvac-repair-cost/"
   structuredData={faqSchema}
 >
@@ -47,101 +61,78 @@ const faqSchema = {
   <article class="prose">
     <h1>HVAC Repair Cost (2026): Common Repair Prices &amp; Audit</h1>
     <p class="guide-meta">
-      Last updated: <time datetime="2026-12-07">December 7, 2026</time> · National U.S. residential service benchmarks &amp; EPA refrigerant rules
+      Last updated: <time datetime="2026-12-12">December 12, 2026</time> · Prices from <em>This Old House</em> (updated 03/16/2026) and <em>Fixr</em> (updated 01/29/2026); refrigerant rules from <em>EPA</em>
     </p>
     <p class="intro-lead">
-      In 2026, most residential <strong>HVAC repair cost</strong> bills fall between <strong>$150 and $700</strong> for routine electrical or airflow wear parts, while major refrigeration repairs like evaporator coils or compressors climb to <strong>$1,000–$3,000+</strong>. Use the parts sheet below to check whether your technician’s quote is in line with national ranges, then test repair vs. replacement math in our <a href="/">HVAC Replacement Cost Calculator</a>.
+      This Old House reports that AC repairs range from <strong>{usd(TOH_REPAIR_OVERALL.low)} to {usd(TOH_REPAIR_OVERALL.high)}</strong>, with most homeowners paying <strong>{typical}</strong> for common fixes. Major refrigeration repairs cost more: <strong>{coil.range}</strong> for an evaporator coil and <strong>{compressor.range}</strong> for a compressor, parts and labor. Use the table below to check your technician's quote, then test repair vs. replacement in our <a href="/">HVAC Replacement Cost Calculator</a> (Form HSO-01).
     </p>
 
-    <h2>2026 HVAC Repair Cost by Component &amp; Labor Type</h2>
+    <h2>HVAC Repair Cost by Component &amp; Labor Type</h2>
     <p>
-      Prices below reflect typical total residential invoices (parts plus licensed technician labor) for out-of-warranty equipment. If your system is under 10 years old, verify whether the manufacturer’s registered parts warranty still covers the component—you will still pay labor and refrigerant, which can still be substantial.
+      Each row names the source it comes from and what that source's figure covers. This Old House's component figures include parts and labor and are "based on contractor estimates from Angi and project and material pricing from The Home Depot." Fixr does not say whether its replacement-part figures include labor, so treat those rows as a looser reference. If your system is still under a manufacturer's parts warranty, the part may be covered, though you will usually still pay labor and refrigerant.
     </p>
     <div tabindex="0" role="region" aria-labelledby="repair-cost-caption" class="table-wrapper">
       <table class="estimate-table">
-        <caption id="repair-cost-caption">2026 Common U.S. HVAC Repair &amp; Service Call Ranges</caption>
+        <caption id="repair-cost-caption">Common U.S. HVAC Repair &amp; Service Call Ranges, With Sources</caption>
         <thead>
           <tr>
             <th>Repair / Service Item</th>
-            <th>Typical 2026 Range</th>
-            <th>Repair vs. Replace Signal</th>
+            <th>Published Range</th>
+            <th>Source &amp; Scope</th>
+            <th>What to Ask</th>
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <th scope="row">Diagnostic / Service Call Fee</th>
-            <td class="tabular">$75 – $200</td>
-            <td>Standard trip + troubleshooting; often waived with approved repair</td>
-          </tr>
-          <tr>
-            <th scope="row">Standard / After-Hours Labor</th>
-            <td class="tabular">$75–$150/hr · $160–$250+/hr</td>
-            <td>Ask for flat-rate vs. hourly pricing before authorizing work</td>
-          </tr>
-          <tr>
-            <th scope="row">Dual Run Capacitor</th>
-            <td class="tabular">$150 – $400</td>
-            <td>Routine wear item; almost always repair on a safe system</td>
-          </tr>
-          <tr>
-            <th scope="row">Blower Motor (PSC / ECM)</th>
-            <td class="tabular">$300 – $2,000 ($400–$700 avg.)</td>
-            <td>Standard PSC motors are affordable; variable-speed ECM modules cost more</td>
-          </tr>
-          <tr>
-            <th scope="row">Refrigerant Recharge (Top-Off)</th>
-            <td class="tabular">$200 – $600</td>
-            <td>Temporary fix only—insist on leak diagnosis first</td>
-          </tr>
-          <tr>
-            <th scope="row">Refrigerant Leak Detection &amp; Repair</th>
-            <td class="tabular">$200 – $1,600</td>
-            <td>High risk on 12+ yr <a href="/guides/r22-refrigerant/">R-22 systems</a></td>
-          </tr>
-          <tr>
-            <th scope="row">Evaporator Coil Replacement</th>
-            <td class="tabular">$650 – $2,700 ($1,300 avg.)</td>
-            <td>Labor-heavy brazing + recharge; run calculator if unit is 10+ yrs old</td>
-          </tr>
-          <tr>
-            <th scope="row">Outdoor Compressor Replacement</th>
-            <td class="tabular">$1,000 – $3,000+</td>
-            <td>Usually favors full replacement once system passes 10–12 years</td>
-          </tr>
+          {REPAIR_ROWS.map((r) => (
+            <tr>
+              <th scope="row">{r.item}</th>
+              <td class="tabular">{r.range}</td>
+              <td>
+                <a href={r.source.url} target="_blank" rel="noopener noreferrer">{r.source.publisher}</a> ({r.source.sourceDate}). {r.scope}.
+              </td>
+              <td>{r.signal}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>
+    <p class="field-note">
+      Sources: <a href={TOH_AC_REPAIR_2026.url} target="_blank" rel="noopener noreferrer">This Old House, {TOH_AC_REPAIR_2026.title}</a> ({TOH_AC_REPAIR_2026.sourceDate}); <a href={FIXR_AC_REPAIR_2026.url} target="_blank" rel="noopener noreferrer">Fixr, {FIXR_AC_REPAIR_2026.title}</a> ({FIXR_AC_REPAIR_2026.sourceDate}). Both checked December 12, 2026. These are national figures, not local quotes; we do not combine or average them.
+    </p>
 
     <h2>Three Questions to Audit Any Repair Quote Before Approving</h2>
     <ol>
       <li>
-        <strong>Is the part still under manufacturer warranty?</strong> Many major brands carry a 10-year registered parts warranty (5 years unregistered). Read the serial number on your outdoor nameplate and ask the tech to check coverage before quoting retail part markup.
+        <strong>Is the part still under manufacturer warranty?</strong> Parts coverage depends on the brand and often on whether the equipment was registered after installation. Read the serial number on your outdoor unit's nameplate and ask the technician to check coverage before quoting a retail part price.
       </li>
       <li>
-        <strong>Did you measure the failure, or are you guessing?</strong> For a capacitor, ask for the microfarad (µF) reading vs. nameplate rating. For a refrigerant leak, ask where the leak was isolated (Schrader valve, braze joint, or corroded coil) and what refrigerant type your unit uses—virgin <a href={OFFICIAL_SOURCES.epaR22} target="_blank" rel="noopener noreferrer">R-22</a> production ended on January 1, 2020, and R-410A is phasing down under the <a href={OFFICIAL_SOURCES.epaAim} target="_blank" rel="noopener noreferrer">EPA AIM Act</a>.
+        <strong>Did you measure the failure, or are you guessing?</strong> For a capacitor, ask for the measured microfarad (µF) reading against the rating printed on the part. For a refrigerant leak, ask where the leak was found (Schrader valve, braze joint, or coil) and which refrigerant your unit uses. EPA ended production and import of new <a href={OFFICIAL_SOURCES.epaR22Homeowners} target="_blank" rel="noopener noreferrer">R-22</a> on January 1, 2020; existing R-22 systems can still be serviced with recovered and reclaimed or pre-2020 R-22, and EPA does not require homeowners to replace them. R-410A is being phased down under the <a href={OFFICIAL_SOURCES.epaAim} target="_blank" rel="noopener noreferrer">EPA AIM Act</a>.
       </li>
       <li>
-        <strong>What warranty covers this repair?</strong> Reputable shops provide at least a 1-year parts and labor guarantee on major repairs like blower motors, coils, and compressors. If a tech refuses to warranty a leak repair on an aging coil, treat that as a strong warning sign.
+        <strong>What warranty covers this repair?</strong> Ask for the shop's parts and labor warranty on the repair in writing, especially for blower motors, coils, and compressors. If a technician will not stand behind a leak repair on an aging coil, weigh that before paying for it.
       </li>
     </ol>
 
     <h2>Two Worked Examples: Repair vs. Replace in Practice</h2>
+    <p>
+      The quotes below are hypothetical examples to show the math, not market prices.
+    </p>
     <div class="source-callout">
       <p style="margin-bottom: 0.6rem;">
         <strong>Example 1 — $350 Capacitor on a 9-Year-Old R-410A Unit (vs. $9,200 Replacement):</strong><br />
-        9 × $350 = $3,150 (under $5,000 rule); $350 ÷ $9,200 = 3.8% (well under 50%); R-22 flag is clear. Even over 5 years, repairing wins by thousands. <a href="/#rep=350&repl=9200&age=9&ref=r410a&stay=5&frep=150&esav=0">Open Example 1 in the calculator →</a>
+        9 × $350 = $3,150 (under the $5,000 rule); $350 ÷ $9,200 = 3.8% (well under 50%); the R-22 flag is clear. Even over 5 years, repairing wins by thousands. <a href="/#rep=350&repl=9200&age=9&ref=r410a&stay=5&frep=150&esav=0">Open Example 1 in the calculator →</a>
       </p>
       <p style="margin-bottom: 0;">
         <strong>Example 2 — $2,400 Evaporator Coil on a 14-Year-Old R-22 Unit (vs. $10,200 Replacement):</strong><br />
-        14 × $2,400 = $33,600 (triggers Check A); R-22 at age 14 triggers Check C (hard regulatory flag). Putting $2,400 into an obsolete R-22 coil when you plan to stay 6 years leans strongly toward replacement. <a href="/#rep=2400&repl=10200&age=14&ref=r22&stay=6&frep=550&esav=80">Open Example 2 in the calculator →</a>
+        14 × $2,400 = $33,600 (triggers Check A); R-22 at age 14 triggers Check C. Putting $2,400 into an R-22 coil when you plan to stay 6 years leans strongly toward replacement. <a href="/#rep=2400&repl=10200&age=14&ref=r22&stay=6&frep=550&esav=80">Open Example 2 in the calculator →</a>
       </p>
     </div>
 
     <h2>Next Steps &amp; Related Cost Guides</h2>
     <ul>
       <li><a href="/">HVAC Replacement Cost Calculator</a> — Enter your exact repair quote and replacement bid for a 4-check second opinion.</li>
-      <li><a href="/ac-replacement-cost/">AC Replacement Cost (2026)</a> — Compare your repair bill against 1.5-ton to 5-ton central AC installed prices.</li>
-      <li><a href="/heat-pump-replacement-cost/">Heat Pump Replacement Cost (2026)</a> — Check ducted and mini-split heat pump swap ranges.</li>
+      <li><a href="/ac-replacement-cost/">AC Replacement Cost (2026)</a> — Compare your repair bill against sourced central AC replacement figures for 1.5 to 5 tons.</li>
+      <li><a href="/heat-pump-replacement-cost/">Heat Pump Replacement Cost (2026)</a> — HVAC.com ducted 2–4 ton ranges and the EnergySage ductless average.</li>
       <li><a href="/guides/5000-rule/">The $5,000 Rule &amp; 50% Rule Explained</a> — Learn when rules of thumb break down on short stays.</li>
       <li><a href="/guides/signs-your-hvac-is-dying/">Signs Your HVAC System Is Dying</a> — Separate safety shutdowns from cheap wear-part fixes.</li>
     </ul>
