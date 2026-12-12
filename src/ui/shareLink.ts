@@ -1,7 +1,21 @@
-import type { CalculatorInputs, RefrigerantType } from '../engine/types';
+import type { CalculatorInputs, EquipmentType, FurnaceSafetyFinding, RefrigerantType } from '../engine/types';
 
 function isValidRefrigerant(val: string | null): val is RefrigerantType {
-  return val === 'r22' || val === 'r410a' || val === 'r32' || val === 'unsure';
+  return val === 'r22' || val === 'r410a' || val === 'r454b' || val === 'r32' || val === 'unsure';
+}
+
+const EQUIPMENT_CODES: Record<EquipmentType, string> = {
+  'central-ac': 'ac',
+  'gas-furnace': 'furnace',
+  'heat-pump': 'hp',
+  'dual-fuel': 'dual',
+};
+
+const SAFETY_CODES: readonly FurnaceSafetyFinding[] = ['none', 'cracked-hx', 'co-alarm', 'gas-leak'];
+
+function decodeEquipment(code: string | null): EquipmentType | undefined {
+  const hit = Object.entries(EQUIPMENT_CODES).find(([, c]) => c === code);
+  return hit ? (hit[0] as EquipmentType) : undefined;
 }
 
 /**
@@ -10,12 +24,15 @@ function isValidRefrigerant(val: string | null): val is RefrigerantType {
  */
 export function encodeShareFragment(inputs: CalculatorInputs): string {
   const params = new URLSearchParams();
+  const equipment = inputs.equipmentType ?? 'central-ac';
+  if (equipment !== 'central-ac') params.set('eq', EQUIPMENT_CODES[equipment]);
+  if (inputs.furnaceSafety && inputs.furnaceSafety !== 'none') params.set('safety', inputs.furnaceSafety);
   if (inputs.repairQuote !== null) params.set('rep', String(Math.round(inputs.repairQuote)));
   if (inputs.replacementQuote !== null) {
     params.set('repl', String(Math.round(inputs.replacementQuote)));
   }
   if (inputs.systemAge !== null) params.set('age', String(Math.round(inputs.systemAge)));
-  if (inputs.refrigerant !== null) params.set('ref', inputs.refrigerant);
+  if (inputs.refrigerant !== null && equipment !== 'gas-furnace') params.set('ref', inputs.refrigerant);
   params.set('stay', String(Math.round(inputs.stayYears)));
   if (inputs.futureAnnualRepairCost > 0) {
     params.set('frep', String(Math.round(inputs.futureAnnualRepairCost)));
@@ -42,6 +59,12 @@ export function decodeShareFragment(
     if (!Number.isFinite(n) || n < min || n > max) return undefined;
     return Math.round(n);
   };
+
+  const eq = decodeEquipment(params.get('eq'));
+  if (eq) out.equipmentType = eq;
+
+  const safety = params.get('safety') as FurnaceSafetyFinding | null;
+  if (safety && SAFETY_CODES.includes(safety)) out.furnaceSafety = safety;
 
   const rep = parseWhole('rep', 0, 100000);
   if (rep !== undefined) out.repairQuote = rep;

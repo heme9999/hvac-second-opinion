@@ -1,0 +1,135 @@
+---
+import {
+  HEAT_PUMP_COST_DATA,
+  SYSTEM_TYPE_LABELS,
+  type HeatPumpSystemType,
+} from '../config/heatPumpCosts';
+import { SITE } from '../config/site';
+
+const TYPES: HeatPumpSystemType[] = ['ducted', 'ductless', 'geothermal'];
+const TON_BANDS = HEAT_PUMP_COST_DATA.baseCosts.ducted;
+const ZONE_BANDS = HEAT_PUMP_COST_DATA.baseCosts.ductless;
+---
+
+  <section aria-label="Heat pump replacement cost estimator" class="calc-layout">
+    <div class="estimate-pane">
+      <div class="pane-header">
+        <h2 class="pane-title">Heat Pump Cost Estimator</h2>
+        <span class="pane-code">FORM HSO-HP</span>
+      </div>
+      <form id="hp-form" novalidate>
+        <div class="field-group">
+          <fieldset class="radio-fieldset">
+            <legend>System type</legend>
+            <div class="radio-grid">
+              {TYPES.map((t) => (
+                <div class="radio-tile">
+                  <input type="radio" id={`hp-type-${t}`} name="hpType" value={t} />
+                  <label for={`hp-type-${t}`}>{SYSTEM_TYPE_LABELS[t]}</label>
+                </div>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="field-group hp-toggle-group" id="hp-tons-group">
+          <fieldset class="radio-fieldset">
+            <legend>Size on the quote (tons)</legend>
+            <span class="helper-text">Use the tonnage from a Manual J load calculation, not square footage.</span>
+            <div class="radio-grid">
+              {TON_BANDS.map((b) => (
+                <div class="radio-tile">
+                  <input type="radio" id={`hp-tons-${b.id}`} name="hpTons" value={b.id} />
+                  <label for={`hp-tons-${b.id}`}>{b.label}</label>
+                </div>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="field-group hp-toggle-group" id="hp-zones-group" hidden>
+          <fieldset class="radio-fieldset">
+            <legend>Number of indoor zones</legend>
+            <div class="radio-grid">
+              {ZONE_BANDS.map((b) => (
+                <div class="radio-tile">
+                  <input type="radio" id={`hp-zones-${b.id}`} name="hpZones" value={b.id} />
+                  <label for={`hp-zones-${b.id}`}>{b.label}</label>
+                </div>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="field-group hp-toggle-group" id="hp-duct-group">
+          <fieldset class="radio-fieldset">
+            <legend>Existing ductwork</legend>
+            <div class="radio-grid">
+              <div class="radio-tile"><input type="radio" id="hp-duct-reuse" name="hpDuct" value="reuse" /><label for="hp-duct-reuse">Reuse as is</label></div>
+              <div class="radio-tile"><input type="radio" id="hp-duct-modify" name="hpDuct" value="modify" /><label for="hp-duct-modify">Needs changes</label></div>
+              <div class="radio-tile"><input type="radio" id="hp-duct-new" name="hpDuct" value="new" /><label for="hp-duct-new">No ducts / new system</label></div>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="field-group">
+          <fieldset class="radio-fieldset">
+            <legend>Electrical panel upgrade needed?</legend>
+            <div class="radio-grid">
+              <div class="radio-tile"><input type="radio" id="hp-panel-no" name="hpPanel" value="no" checked /><label for="hp-panel-no">No</label></div>
+              <div class="radio-tile"><input type="radio" id="hp-panel-yes" name="hpPanel" value="yes" /><label for="hp-panel-yes">Yes</label></div>
+              <div class="radio-tile"><input type="radio" id="hp-panel-unsure" name="hpPanel" value="unsure" /><label for="hp-panel-unsure">Not sure</label></div>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="field-group">
+          <fieldset class="radio-fieldset">
+            <legend>Electric backup heat strips?</legend>
+            <div class="radio-grid">
+              <div class="radio-tile"><input type="radio" id="hp-backup-no" name="hpBackup" value="no" checked /><label for="hp-backup-no">No</label></div>
+              <div class="radio-tile"><input type="radio" id="hp-backup-yes" name="hpBackup" value="yes" /><label for="hp-backup-yes">Yes</label></div>
+              <div class="radio-tile"><input type="radio" id="hp-backup-unsure" name="hpBackup" value="unsure" /><label for="hp-backup-unsure">Not sure</label></div>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="field-group">
+          <fieldset class="radio-fieldset">
+            <legend>Cold-climate model (regular winter lows near 5°F)?</legend>
+            <div class="radio-grid">
+              <div class="radio-tile"><input type="radio" id="hp-cold-no" name="hpCold" value="no" checked /><label for="hp-cold-no">No</label></div>
+              <div class="radio-tile"><input type="radio" id="hp-cold-yes" name="hpCold" value="yes" /><label for="hp-cold-yes">Yes</label></div>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="field-group">
+          <label for="hp-quote">Your installed quote, optional ($)</label>
+          <span class="helper-text" id="hp-quote-hint">Stays in your browser. Compared against the reference range once it is verified.</span>
+          <div class="input-box">
+            <span class="input-prefix" aria-hidden="true">$</span>
+            <input type="text" id="hp-quote" name="hpQuote" inputmode="numeric" placeholder="e.g. 14500" aria-describedby="hp-quote-hint" />
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="estimate-pane" aria-live="polite">
+      <div class="pane-header">
+        <h2 class="pane-title">Estimate Sheet</h2>
+        <span class="pane-code">CLIENT-SIDE</span>
+      </div>
+      <div id="hp-result">
+        <div class="placeholder-state">
+          <p class="placeholder-lead">Choose a system type, size, and duct situation to build your estimate sheet.</p>
+        </div>
+      </div>
+      <div class="disclaimer-banner">{SITE.disclaimer}</div>
+    </div>
+  </section>
+
+<script>
+  import { initHeatPumpApp } from '../ui/heatPumpApp';
+  initHeatPumpApp();
+</script>

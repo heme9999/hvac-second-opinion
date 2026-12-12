@@ -1,11 +1,25 @@
-import { calculateSecondOpinion, getScenarioEstimates } from '../engine/calculate';
-import type { CalculatorInputs, RefrigerantType } from '../engine/types';
+import { calculateSecondOpinion, getScenarioEstimates, hasGasFurnace, usesRefrigerant } from '../engine/calculate';
+import type { CalculatorInputs, EquipmentType, FurnaceSafetyFinding, RefrigerantType } from '../engine/types';
 import { renderCalculationResult } from './render';
 import { decodeShareFragment, encodeShareFragment } from './shareLink';
 import { initFormValidation, parseWholeDollarInput } from './validate';
 
-const SAMPLE_SCENARIOS = {
+// Illustrative inputs for trying the checks — not price references.
+const SAMPLE_SCENARIOS: Record<string, Partial<CalculatorInputs>> = {
+  furnace: {
+    equipmentType: 'gas-furnace',
+    furnaceSafety: 'none',
+    repairQuote: 850,
+    replacementQuote: 6500,
+    systemAge: 16,
+    refrigerant: null,
+    stayYears: 6,
+    futureAnnualRepairCost: 300,
+    annualEnergySavings: 120,
+  },
   r22: {
+    equipmentType: 'central-ac',
+    furnaceSafety: 'none',
     repairQuote: 1450,
     replacementQuote: 9800,
     systemAge: 14,
@@ -14,16 +28,9 @@ const SAMPLE_SCENARIOS = {
     futureAnnualRepairCost: 450,
     annualEnergySavings: 240,
   },
-  repair: {
-    repairQuote: 480,
-    replacementQuote: 9200,
-    systemAge: 6,
-    refrigerant: 'r410a',
-    stayYears: 5,
-    futureAnnualRepairCost: 150,
-    annualEnergySavings: 120,
-  },
   borderline: {
+    equipmentType: 'central-ac',
+    furnaceSafety: 'none',
     repairQuote: 1100,
     replacementQuote: 8500,
     systemAge: 10,
@@ -32,7 +39,7 @@ const SAMPLE_SCENARIOS = {
     futureAnnualRepairCost: 300,
     annualEnergySavings: 180,
   },
-} as const;
+};
 
 export function readCalculatorInputs(form: HTMLFormElement): CalculatorInputs {
   const getDollar = (id: string): number | null => {
@@ -49,10 +56,17 @@ export function readCalculatorInputs(form: HTMLFormElement): CalculatorInputs {
     return Math.round(n);
   };
 
+  const eqVal = form.querySelector<HTMLInputElement>('input[name="equipmentType"]:checked')?.value;
+  const equipmentType: EquipmentType =
+    eqVal === 'gas-furnace' || eqVal === 'heat-pump' || eqVal === 'dual-fuel' ? eqVal : 'central-ac';
+  const safetyVal = form.querySelector<HTMLInputElement>('input[name="furnaceSafety"]:checked')?.value;
+  const furnaceSafety: FurnaceSafetyFinding =
+    safetyVal === 'cracked-hx' || safetyVal === 'co-alarm' || safetyVal === 'gas-leak' ? safetyVal : 'none';
+
   const refEl = form.querySelector<HTMLInputElement>('input[name="refrigerant"]:checked');
   const refVal = refEl?.value;
   const refrigerant: RefrigerantType | null =
-    refVal === 'r22' || refVal === 'r410a' || refVal === 'r32' || refVal === 'unsure'
+    refVal === 'r22' || refVal === 'r410a' || refVal === 'r454b' || refVal === 'r32' || refVal === 'unsure'
       ? refVal
       : null;
 
@@ -63,6 +77,8 @@ export function readCalculatorInputs(form: HTMLFormElement): CalculatorInputs {
   const energySavingsBadge = document.getElementById('energy-savings-badge');
 
   return {
+    equipmentType,
+    furnaceSafety,
     repairQuote: getDollar('repair-quote'),
     replacementQuote: getDollar('replacement-quote'),
     systemAge: getInt('system-age'),
@@ -96,7 +112,25 @@ export function applyInputsToForm(
   setVal('future-annual-repair', partial.futureAnnualRepairCost, true);
   setVal('annual-energy-savings', partial.annualEnergySavings, true);
 
-  if (partial.refrigerant) {
+  if (partial.equipmentType) {
+    const radio = form.querySelector<HTMLInputElement>(
+      `input[name="equipmentType"][value="${partial.equipmentType}"]`,
+    );
+    if (radio) radio.checked = true;
+  }
+
+  if (partial.furnaceSafety) {
+    const radio = form.querySelector<HTMLInputElement>(
+      `input[name="furnaceSafety"][value="${partial.furnaceSafety}"]`,
+    );
+    if (radio) radio.checked = true;
+  }
+
+  if (partial.refrigerant === null) {
+    form.querySelectorAll<HTMLInputElement>('input[name="refrigerant"]').forEach((r) => {
+      r.checked = false;
+    });
+  } else if (partial.refrigerant) {
     const radio = form.querySelector<HTMLInputElement>(
       `input[name="refrigerant"][value="${partial.refrigerant}"]`,
     );
@@ -169,6 +203,14 @@ export function initCalculatorApp(): void {
     }
   };
 
+  const refrigerantGroup = document.getElementById('refrigerant-group');
+  const safetyGroup = document.getElementById('furnace-safety-group');
+  const syncEquipmentFields = () => {
+    const eq = readCalculatorInputs(form).equipmentType ?? 'central-ac';
+    if (refrigerantGroup) refrigerantGroup.hidden = !usesRefrigerant(eq);
+    if (safetyGroup) safetyGroup.hidden = !hasGasFurnace(eq);
+  };
+
   const validateAll = initFormValidation(form);
 
   if (window.location.hash) {
@@ -183,6 +225,7 @@ export function initCalculatorApp(): void {
   }
 
   const runUpdate = () => {
+    syncEquipmentFields();
     const inputs = readCalculatorInputs(form);
     const result = calculateSecondOpinion(inputs);
     renderCalculationResult(result, {
@@ -242,13 +285,13 @@ export function initCalculatorApp(): void {
   // Sample presets
   document.querySelectorAll<HTMLButtonElement>('[data-sample]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const key = btn.dataset.sample as keyof typeof SAMPLE_SCENARIOS | undefined;
-      if (!key || !SAMPLE_SCENARIOS[key]) return;
+      const sample = btn.dataset.sample ? SAMPLE_SCENARIOS[btn.dataset.sample] : undefined;
+      if (!sample) return;
       manualOverrides.futureAnnualRepairCost = true;
       manualOverrides.annualEnergySavings = true;
       setEstimateVisual('futureAnnualRepairCost', false);
       setEstimateVisual('annualEnergySavings', false);
-      applyInputsToForm(form, SAMPLE_SCENARIOS[key]);
+      applyInputsToForm(form, sample);
       runUpdate();
     });
   });

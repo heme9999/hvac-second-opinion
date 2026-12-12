@@ -20,6 +20,7 @@ export const OFFICIAL_SOURCES = {
     'https://www.energystar.gov/products/heating_cooling/heat_pumps_air_source/key_product_criteria',
   dsire: 'https://www.dsireusa.org/',
   irs25c: 'https://www.irs.gov/credits-deductions/energy-efficient-home-improvement-credit',
+  accaManualJ: 'https://www.acca.org/standards/technical-manuals/manual-j',
 } as const;
 
 export interface GuideLink {

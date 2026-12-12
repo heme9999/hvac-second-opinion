@@ -6,6 +6,7 @@ import {
 } from '../config/heatPumpCosts';
 import { OFFICIAL_SOURCES } from '../config/site';
 import { formatDollars } from '../engine/calculate';
+import HeatPumpEstimator from '../components/HeatPumpEstimator.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const FAQ_ITEMS = [
@@ -57,6 +58,15 @@ const faqSchema = {
     </p>
     <p class="intro-lead">
       In 2026, U.S. <strong>heat pump replacement cost</strong> typically ranges from <strong>$6,000 to $22,000+</strong> installed. A straightforward ducted air-source swap reusing existing ducts usually lands between <strong>$8,000 and $15,000</strong> for 2-ton to 4-ton homes, while multi-zone ductless mini-splits, cold-climate inverter units, and new ductwork push totals higher. Compare your repair bill against a replacement quote anytime in our <a href="/">HVAC Replacement Cost Calculator</a>.
+    </p>
+
+  </article>
+
+  <HeatPumpEstimator />
+
+  <article class="prose">
+    <p class="field-note">
+      The estimator only shows a dollar range when every line it needs is traced to a named, dated source. Lines without a verified source yet (5-ton, ductless, geothermal, panel upgrades, backup heat, cold-climate premiums) are listed as pending instead of guessed.
     </p>
 
     <h2>Ducted Air-Source Heat Pump Cost by Tonnage</h2>
@@ -157,7 +167,7 @@ const faqSchema = {
         <strong>Math check:</strong> Check A ($5,000 rule) = 14 × $2,100 = <strong>$29,400</strong> (triggers replace). Check B = <strong>16.8%</strong> (below 50%). Over 7 years with $550/yr elevated future repair risk and $170/yr efficiency savings, repairing projects to $5,950 vs. $11,310 for replacing—so checking your compressor warranty and getting a second diagnostic opinion is worthwhile before signing.
       </p>
       <p style="margin-bottom: 0;">
-        <a href="/#rep=2100&repl=12500&age=14&ref=r410a&stay=7&frep=550&esav=170">Run this exact $2,100 vs. $12,500 heat pump scenario in the calculator →</a>
+        <a href="/#eq=hp&rep=2100&repl=12500&age=14&ref=r410a&stay=7&frep=550&esav=170">Run this exact $2,100 vs. $12,500 heat pump scenario in the calculator →</a>
       </p>
     </div>
 

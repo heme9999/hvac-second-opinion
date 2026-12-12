@@ -5,9 +5,9 @@ import { SITE } from '../config/site';
 <section aria-label="HVAC Repair or Replace Calculator" id="calc-worksheet">
   <div class="preset-strip" role="group" aria-label="Sample scenarios">
     <span class="preset-label">Try a Sample Sheet:</span>
-    <button type="button" class="btn-chip" data-sample="r22">14-yr R-22 ($1,450 vs $9,800)</button>
-    <button type="button" class="btn-chip" data-sample="repair">6-yr R-410A ($480 vs $9,200)</button>
-    <button type="button" class="btn-chip" data-sample="borderline">10-yr Short Stay ($1,100 vs $8,500)</button>
+    <button type="button" class="btn-chip" data-sample="furnace">16-yr Gas Furnace ($850 vs $6,500)</button>
+    <button type="button" class="btn-chip" data-sample="r22">14-yr R-22 AC ($1,450 vs $9,800)</button>
+    <button type="button" class="btn-chip" data-sample="borderline">10-yr AC, 2-yr Stay ($1,100 vs $8,500)</button>
   </div>
 
   <div class="calc-layout">
@@ -19,6 +19,32 @@ import { SITE } from '../config/site';
       </div>
 
       <form id="calc-form" novalidate>
+        <div class="field-group">
+          <fieldset class="radio-fieldset">
+            <legend>
+              Equipment type <span class="req-mark" aria-hidden="true">*</span>
+            </legend>
+            <div class="radio-grid">
+              <div class="radio-tile">
+                <input type="radio" id="eq-central-ac" name="equipmentType" value="central-ac" checked />
+                <label for="eq-central-ac">Central AC</label>
+              </div>
+              <div class="radio-tile">
+                <input type="radio" id="eq-gas-furnace" name="equipmentType" value="gas-furnace" />
+                <label for="eq-gas-furnace">Gas Furnace</label>
+              </div>
+              <div class="radio-tile">
+                <input type="radio" id="eq-heat-pump" name="equipmentType" value="heat-pump" />
+                <label for="eq-heat-pump">Heat Pump</label>
+              </div>
+              <div class="radio-tile">
+                <input type="radio" id="eq-dual-fuel" name="equipmentType" value="dual-fuel" />
+                <label for="eq-dual-fuel">Dual Fuel / AC + Furnace</label>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+
         <div class="field-group">
           <label for="repair-quote">
             Repair quote ($) <span class="req-mark" aria-hidden="true">*</span>
@@ -49,10 +75,10 @@ import { SITE } from '../config/site';
 
         <div class="field-group">
           <label for="replacement-quote">
-            Replacement quote, fully installed ($) <span class="req-mark" aria-hidden="true">*</span>
+            Replacement quote, fully installed ($) <span class="field-note">(optional)</span>
           </label>
           <span class="helper-text" id="replace-hint">
-            Whole dollars including equipment, labor, permits, and disposal.
+            Whole dollars including equipment, labor, permits, and disposal. No written quote yet? Leave it blank — Checks A and C still run, and Checks B and D unlock once you add your local quote.
           </span>
           <div class="input-box">
             <span class="input-prefix" aria-hidden="true">$</span>
@@ -63,7 +89,6 @@ import { SITE } from '../config/site';
               inputmode="numeric"
               enterkeyhint="next"
               placeholder="e.g. 9800"
-              required
               data-whole-dollar="true"
               data-min="1"
               data-error="replace-error"
@@ -71,7 +96,7 @@ import { SITE } from '../config/site';
             />
           </div>
           <div id="replace-error" class="error-msg">
-            Enter a whole-dollar replacement quote above $0.
+            Enter a whole-dollar replacement quote above $0, or leave it blank.
           </div>
         </div>
 
@@ -104,22 +129,26 @@ import { SITE } from '../config/site';
           </div>
         </div>
 
-        <div class="field-group">
+        <div class="field-group" id="refrigerant-group">
           <fieldset class="radio-fieldset">
             <legend>
               Refrigerant <span class="req-mark" aria-hidden="true">*</span>
             </legend>
             <span class="helper-text">
-              Listed on the outdoor unit rating label (systems built before 2010 often use R-22).
+              Listed on the outdoor unit rating label (systems built before 2010 often use R-22; newer systems use R-454B or R-32).
             </span>
             <div class="radio-grid">
               <div class="radio-tile">
-                <input type="radio" id="ref-r22" name="refrigerant" value="r22" required />
+                <input type="radio" id="ref-r22" name="refrigerant" value="r22" />
                 <label for="ref-r22">R-22</label>
               </div>
               <div class="radio-tile">
                 <input type="radio" id="ref-r410a" name="refrigerant" value="r410a" />
                 <label for="ref-r410a">R-410A</label>
+              </div>
+              <div class="radio-tile">
+                <input type="radio" id="ref-r454b" name="refrigerant" value="r454b" />
+                <label for="ref-r454b">R-454B</label>
               </div>
               <div class="radio-tile">
                 <input type="radio" id="ref-r32" name="refrigerant" value="r32" />
@@ -128,6 +157,33 @@ import { SITE } from '../config/site';
               <div class="radio-tile">
                 <input type="radio" id="ref-unsure" name="refrigerant" value="unsure" />
                 <label for="ref-unsure">Not sure</label>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="field-group" id="furnace-safety-group" hidden>
+          <fieldset class="radio-fieldset">
+            <legend>Did a technician report a furnace safety problem?</legend>
+            <span class="helper-text">
+              Combustion-safety findings override cost math. If a CO alarm is sounding or you smell gas, leave the home and call 911 or your gas utility from outside.
+            </span>
+            <div class="radio-grid">
+              <div class="radio-tile">
+                <input type="radio" id="safety-none" name="furnaceSafety" value="none" checked />
+                <label for="safety-none">No safety finding</label>
+              </div>
+              <div class="radio-tile">
+                <input type="radio" id="safety-cracked-hx" name="furnaceSafety" value="cracked-hx" />
+                <label for="safety-cracked-hx">Cracked heat exchanger</label>
+              </div>
+              <div class="radio-tile">
+                <input type="radio" id="safety-co-alarm" name="furnaceSafety" value="co-alarm" />
+                <label for="safety-co-alarm">CO alarm went off</label>
+              </div>
+              <div class="radio-tile">
+                <input type="radio" id="safety-gas-leak" name="furnaceSafety" value="gas-leak" />
+                <label for="safety-gas-leak">Gas smell / leak</label>
               </div>
             </div>
           </fieldset>
@@ -250,10 +306,10 @@ import { SITE } from '../config/site';
 
         <div class="placeholder-state">
           <p class="placeholder-lead">
-            Enter your <strong>repair quote</strong>, <strong>replacement quote</strong>, <strong>system age</strong>, and <strong>refrigerant type</strong> on the left to generate a line-by-line decision sheet.
+            Pick your <strong>equipment type</strong>, then enter your <strong>repair quote</strong> and <strong>system age</strong> (plus <strong>refrigerant</strong> for AC, heat pump, or dual-fuel systems) to generate a line-by-line decision sheet. A <strong>replacement quote</strong> is optional and unlocks Checks B and D.
           </p>
           <p class="field-note">
-            Or tap one of the sample cases above the form (“14-yr R-22 ($1,450 vs $9,800)”, “6-yr R-410A ($480 vs $9,200)”, or “10-yr Short Stay ($1,100 vs $8,500)”) to inspect how the four checks behave.
+            Or tap one of the sample cases above the form to see how the four checks behave.
           </p>
         </div>
 
@@ -280,7 +336,7 @@ import { SITE } from '../config/site';
               </tr>
               <tr>
                 <th scope="row">Check C</th>
-                <td>Hard flag (age &gt; 12 AND R-22 refrigerant)</td>
+                <td>Hard flag (R-22 over 12 years, or a furnace safety finding)</td>
                 <td class="tabular">— Waiting</td>
               </tr>
               <tr>
@@ -320,8 +376,8 @@ import { SITE } from '../config/site';
     aria-controls="mobile-result-drawer"
   >
     <div>
-      <div class="mobile-sticky-verdict" id="mobile-sticky-verdict">Awaiting Quotes</div>
-      <div class="mobile-sticky-meta" id="mobile-sticky-meta">Enter repair + replace quotes to run 4 checks</div>
+      <div class="mobile-sticky-verdict" id="mobile-sticky-verdict">Awaiting Inputs</div>
+      <div class="mobile-sticky-meta" id="mobile-sticky-meta">Enter a repair quote and system age to run the checks</div>
     </div>
     <span class="mobile-sticky-pill">Details ▲</span>
   </button>

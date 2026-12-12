@@ -327,7 +327,7 @@ describe('Content, SEO, and design constraints on built dist/', () => {
 
     expect(fs.existsSync(path.join(distDir, 'images/og-hvac-second-opinion.png'))).toBe(true);
 
-    const sitemap = fs.readFileSync(path.resolve(process.cwd(), 'public/sitemap.xml'), 'utf-8');
+    const sitemap = fs.readFileSync(path.resolve(process.cwd(), 'dist/sitemap.xml'), 'utf-8');
     for (const slug of costSlugs) {
       const html = fs.readFileSync(path.join(distDir, slug, 'index.html'), 'utf-8');
       expect(html).toContain('"@type":"FAQPage"');

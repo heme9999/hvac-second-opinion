@@ -42,8 +42,7 @@ const schemas = structuredData
     <meta name="text-scale" content="scale" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
@@ -113,8 +112,8 @@ const schemas = structuredData
           <a href="/heat-pump-replacement-cost/">Heat Pump Cost</a>
           <a href="/hvac-repair-cost/">Repair Cost</a>
           <a href="/guides/">All 6 Field Guides</a>
-          <a href="/about/">About (Peter)</a>
-          <a href="/privacy/">Privacy &amp; AdSense</a>
+          <a href="/about/">About</a>
+          <a href="/privacy/">Privacy Policy</a>
           <a href="/contact/">Contact</a>
         </nav>
       </div>

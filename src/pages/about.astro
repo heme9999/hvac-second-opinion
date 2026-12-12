@@ -4,8 +4,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout
-  title="About HVAC Second Opinion (Peter) | Editorial Standards"
-  description="Meet Peter, the independent developer behind HVAC Second Opinion. Read our editorial standards, primary federal sources, and strict no-lead-gen policy."
+  title="About HVAC Second Opinion | Methodology & Independence"
+  description="How HVAC Second Opinion works: an independent, no-lead-form repair-or-replace worksheet, the math behind its 4 checks, and the federal sources it cites."
 >
   <nav aria-label="Breadcrumb" class="breadcrumb">
     <a href="/">Calculator</a> / <span>About</span>
@@ -25,17 +25,37 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       I wanted the exact opposite—a free, no-signup estimate sheet that runs 100% locally in your browser. Every check on the worksheet prints its exact formula in plain dollars so you can see why a quote leans repair, replace, or borderline, and walk back to your technician with three concrete questions.
     </p>
 
-    <h2>Editorial Standards &amp; Fact-Checking</h2>
+    <h2>Independence: What This Site Will Never Do</h2>
     <ul>
-      <li><strong>Every regulatory number checked one by one:</strong> Efficiency baselines (<a href={OFFICIAL_SOURCES.doeSeer2} target="_blank" rel="noopener noreferrer">DOE 10 CFR 430.32</a> SEER2/HSPF2 minimums), <a href={OFFICIAL_SOURCES.energyStar} target="_blank" rel="noopener noreferrer">ENERGY STAR</a> thresholds (15.2 SEER2 / 7.8 HSPF2), <a href={OFFICIAL_SOURCES.epaR22} target="_blank" rel="noopener noreferrer">U.S. EPA R-22 phase-out dates</a> (2010 equipment ban, Jan 1, 2020 production/import ban), <a href={OFFICIAL_SOURCES.epaAim} target="_blank" rel="noopener noreferrer">EPA AIM Act</a> R-410A phasedown rules, <a href={OFFICIAL_SOURCES.irs25c} target="_blank" rel="noopener noreferrer">IRS Section 25C</a> expiration after December 31, 2025, and state/utility rebate pointers via <a href={OFFICIAL_SOURCES.dsire} target="_blank" rel="noopener noreferrer">DSIRE</a> are verified directly against primary agency sources and named in each guide.</li>
-      <li><strong>No invented statistics or scraped pricing tables:</strong> I do not fabricate regional average price charts, scrape proprietary databases, or claim a “guaranteed fair price.” Local labor rates, attic/crawlspace access, ductwork modifications, and permitting fees vary substantially across the United States.</li>
-      <li><strong>No sponsored recommendations:</strong> HVAC Second Opinion accepts zero payments, affiliate commissions, or referral fees from HVAC manufacturers, lead brokers, or contractors. The site is built to be funded transparently by display advertising (such as Google AdSense), never by selling homeowner contact data.</li>
-      <li><strong>Estimates, not professional diagnoses:</strong> All calculator outputs are financial comparison estimates only. Gas, electrical, combustion, and carbon-monoxide safety decisions always require an on-site inspection by a licensed professional.</li>
+      <li><strong>No lead forms, no selling your details:</strong> There is no sign-up, no ZIP-code gate, and no phone or email field anywhere on the site. The calculators run entirely in your browser; your quotes are never sent to a server.</li>
+      <li><strong>No contractor or manufacturer money:</strong> HVAC Second Opinion takes no commissions, referral fees, or sponsored placements from contractors, lead brokers, or equipment brands. The site is meant to be funded by ordinary display advertising (such as Google AdSense), never by selling homeowner contact data.</li>
+      <li><strong>Estimates, not diagnoses:</strong> Results are financial comparisons only. Gas, electrical, combustion, and carbon-monoxide safety decisions always need an on-site inspection by a licensed professional.</li>
+    </ul>
+
+    <h2>Methodology: How the Worksheet Does the Math</h2>
+    <p>
+      The <a href="/">repair-or-replace calculator</a> runs four checks and prints the exact arithmetic for each one, so you can audit the answer instead of trusting it:
+    </p>
+    <ul>
+      <li><strong>Check A — $5,000 rule:</strong> system age × repair quote. Over $5,000 leans replace. It is a screening rule of thumb, not a verdict (<a href="/guides/5000-rule/">why it breaks</a>).</li>
+      <li><strong>Check B — 50% rule:</strong> repair quote ÷ replacement quote. Over 50% leans replace. It needs your written replacement quote; without one it stays pending.</li>
+      <li><strong>Check C — hard flag:</strong> for AC, heat pump, and dual-fuel systems, R-22 refrigerant on a unit over 12 years old; for gas furnaces, a technician-reported cracked heat exchanger, CO alarm, or gas leak. Safety findings always come before cost math.</li>
+      <li><strong>Check D — holding cost:</strong> repair quote plus expected yearly repairs over the years you plan to stay, compared with the replacement quote minus expected yearly energy savings. The optional yearly figures are editable planning scenarios, clearly labeled, never facts.</li>
+    </ul>
+    <p>
+      The verdict leans replace when the hard flag fires or when at least two of Checks A, B, and D favor replacing, and leans repair when all three favor repairing. Everything in between is called borderline, with the yearly break-even figure that would flip it.
+    </p>
+
+    <h2>Sourcing Standards</h2>
+    <ul>
+      <li><strong>Regulatory facts come from primary sources:</strong> efficiency minimums, refrigerant rules, and tax-credit status are checked against the agency documents in the table below and linked where they are used.</li>
+      <li><strong>Prices name their source:</strong> installed-cost ranges should cite the published source and date they come from, with that source’s own scope limits. Where no reliable source exists, the figure is marked as pending rather than guessed. If you find a price on this site without a named source, <a href="/contact/">tell me</a> and I will source it or remove it.</li>
+      <li><strong>Sizing follows the industry standard:</strong> the guides tell homeowners to ask for a room-by-room <a href={OFFICIAL_SOURCES.accaManualJ} target="_blank" rel="noopener noreferrer">ACCA Manual J</a> load calculation instead of square-foot rules of thumb.</li>
     </ul>
 
     <h2>Primary Sources &amp; Reference Directory</h2>
     <p>
-      Every regulatory date, efficiency minimum, and incentive status on this site traces directly back to the six primary agency documents below rather than contractor sales sheets or recycled blogs:
+      Regulatory dates, efficiency minimums, and incentive status on this site trace back to these primary sources rather than contractor sales sheets or recycled blogs:
     </p>
     <div tabindex="0" role="region" aria-label="Primary federal and incentive sources" class="table-wrapper">
       <table class="estimate-table">
@@ -71,6 +91,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             <th scope="row">Internal Revenue Service (IRS)</th>
             <td>Confirmation that Section 25C credits applied to systems placed in service through December 31, 2025 and expired for 2026 installs.</td>
             <td><a href={OFFICIAL_SOURCES.irs25c} target="_blank" rel="noopener noreferrer">IRS Section 25C Credit</a></td>
+          </tr>
+          <tr>
+            <th scope="row">ACCA (Manual J)</th>
+            <td>The industry-standard residential load calculation used to size heating and cooling equipment room by room.</td>
+            <td><a href={OFFICIAL_SOURCES.accaManualJ} target="_blank" rel="noopener noreferrer">ACCA Manual J</a></td>
           </tr>
           <tr>
             <th scope="row">DSIRE Database</th>

@@ -3,7 +3,6 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   HEAT_PUMP_COST_DATA,
-  allCostDataVerified,
   type CostRange,
   type HeatPumpCostData,
 } from '../src/config/heatPumpCosts';
@@ -101,13 +100,14 @@ describe('estimateHeatPumpCost', () => {
   });
 });
 
-describe('built /guides/heat-pump-replacement-cost/', () => {
-  const htmlPath = path.resolve(process.cwd(), 'dist/guides/heat-pump-replacement-cost/index.html');
+describe('built /heat-pump-replacement-cost/ (merged page)', () => {
+  const htmlPath = path.resolve(process.cwd(), 'dist/heat-pump-replacement-cost/index.html');
 
-  it('has one H1, FAQ schema, a 130–165 char description, and substantive copy', () => {
+  it('has one H1, FAQ schema, the estimator form, and substantive copy', () => {
     const html = fs.readFileSync(htmlPath, 'utf-8');
     expect(html.match(/<h1[\s>]/g) ?? []).toHaveLength(1);
     expect(html).toContain('"@type":"FAQPage"');
+    expect(html).toContain('id="hp-form"');
     const desc = html.match(/<meta\s+name="description"\s+content="([^"]+)"/i)![1]!;
     expect(desc.length).toBeGreaterThanOrEqual(130);
     expect(desc.length).toBeLessThanOrEqual(165);
@@ -116,11 +116,15 @@ describe('built /guides/heat-pump-replacement-cost/', () => {
     expect(words.length).toBeGreaterThanOrEqual(900);
   });
 
-  it('is noindex and absent from the sitemap exactly while cost data is unverified', () => {
+  it('is indexable and in the sitemap; the old /guides/ URL is gone and 301-redirected', () => {
     const html = fs.readFileSync(htmlPath, 'utf-8');
-    const sitemap = fs.readFileSync(path.resolve(process.cwd(), 'public/sitemap.xml'), 'utf-8');
-    const verified = allCostDataVerified();
-    expect(html.includes('name="robots" content="noindex"')).toBe(!verified);
-    expect(sitemap.includes('/guides/heat-pump-replacement-cost/')).toBe(verified);
+    const sitemap = fs.readFileSync(path.resolve(process.cwd(), 'dist/sitemap.xml'), 'utf-8');
+    const redirects = fs.readFileSync(path.resolve(process.cwd(), 'dist/_redirects'), 'utf-8');
+    expect(html).not.toContain('content="noindex"');
+    expect(sitemap).toContain('/heat-pump-replacement-cost/');
+    expect(sitemap).not.toContain('/guides/heat-pump-replacement-cost/');
+    expect(fs.existsSync(path.resolve(process.cwd(), 'dist/guides/heat-pump-replacement-cost/index.html'))).toBe(false);
+    expect(redirects).toMatch(/^\/guides\/heat-pump-replacement-cost\/ \/heat-pump-replacement-cost\/ 301$/m);
+    expect(redirects).toMatch(/^\/guides\/heat-pump-replacement-cost \/heat-pump-replacement-cost\/ 301$/m);
   });
 });

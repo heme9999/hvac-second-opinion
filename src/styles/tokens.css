@@ -778,6 +778,12 @@ table.estimate-table tr.row-fired {
   background: var(--ok-tint);
 }
 
+.check-pending {
+  color: var(--muted);
+  background: var(--paper-subtle);
+  border-style: dashed;
+}
+
 .arithmetic-cell {
   font-weight: 600;
 }
@@ -1291,4 +1297,14 @@ figure.manual-figure figcaption {
 /* Heat pump estimator: size groups toggle by system type */
 .hp-toggle-group[hidden] {
   display: none;
+}
+
+/* Calculator: equipment-dependent field groups */
+.field-group[hidden] {
+  display: none;
+}
+
+.questions-box ul {
+  margin: 0;
+  padding-left: 1.25rem;
 }

@@ -3,9 +3,9 @@
  *
  * EDITORIAL RULE: a range is shown on the page and used by the estimator only
  * when its status is 'verified' AND it carries a named source, URL, and check
- * date. Nothing here is invented or derived by conversion. While any entry is
- * pending, the guide renders with <meta name="robots" content="noindex"> and
- * is kept out of the sitemap.
+ * date. Nothing here is invented or derived by conversion. Pending entries are
+ * shown as "pending source check" on /heat-pump-replacement-cost/, and the
+ * estimator never shows a total that depends on one.
  *
  * Source review, 2026-12-05 (pages opened and quoted):
  *   - HVAC.com "The Cost of a Heat Pump (2025 Guide)", May 31, 2025: 2/3/4-ton
@@ -158,10 +158,4 @@ export function isRangeUsable(range: CostRange): boolean {
     range.high !== null &&
     range.low <= range.high
   );
-}
-
-export function allCostDataVerified(data: HeatPumpCostData = HEAT_PUMP_COST_DATA): boolean {
-  const bands = Object.values(data.baseCosts).flat();
-  const addOns = Object.values(data.addOns);
-  return [...bands.map((b) => b.range), ...addOns.map((a) => a.range)].every(isRangeUsable);
 }

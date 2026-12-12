@@ -1,5 +1,5 @@
 import { formatDollars } from '../engine/calculate';
-import type { CalculationResult } from '../engine/types';
+import type { CalculationResult, CheckResult } from '../engine/types';
 
 function escapeHtml(value: string): string {
   return value
@@ -16,10 +16,35 @@ export interface RenderTargets {
   mobileDrawerBodyEl: HTMLElement | null;
 }
 
+function checkStatusHtml(check: CheckResult, compact = false): string {
+  if (check.pending) return `<span class="check-status check-pending">${compact ? 'PENDING' : '… PENDING'}</span>`;
+  if (check.fired) return `<span class="check-status check-fired">${compact ? 'FIRED' : '▲ FIRED'}</span>`;
+  return `<span class="check-status check-clear">${compact ? 'CLEAR' : '○ NOT FIRED'}</span>`;
+}
+
+function totalsHtml(result: CalculationResult, compact: boolean): string {
+  if (!result.hasReplacementQuote) {
+    return `<p class="field-note"${compact ? ' style="margin-bottom: 0.75rem;"' : ''}><strong>Repair-side total over your stay:</strong> <span class="tabular">${formatDollars(result.repairTotal)}</span>. Add a written replacement quote to compare it against replacing.</p>`;
+  }
+  const labels = compact
+    ? ['Repair Total', 'Replace Total', 'Net Difference']
+    : [
+        'Repair Holding Total',
+        'Replace Net Total',
+        result.cheaperOption === 'replace' ? 'Replace Saves' : result.cheaperOption === 'repair' ? 'Repair Saves' : 'Difference',
+      ];
+  return `<div class="totals-compare"${compact ? ' style="margin-bottom: 0.75rem;"' : ' aria-label="Holding cost comparison"'}>
+      <div class="total-cell"><span class="total-label">${labels[0]}</span><strong class="total-figure tabular">${formatDollars(result.repairTotal)}</strong></div>
+      <div class="total-cell"><span class="total-label">${labels[1]}</span><strong class="total-figure tabular">${formatDollars(result.replacementTotal)}</strong></div>
+      <div class="total-cell"><span class="total-label">${labels[2]}</span><strong class="total-figure accent tabular">${formatDollars(result.differenceDollars)}</strong></div>
+    </div>`;
+}
+
 function getVerdictBadgeClass(verdict: CalculationResult['verdict']): string {
   if (verdict === 'replace') return 'verdict-badge verdict-replace';
   if (verdict === 'repair') return 'verdict-badge verdict-repair';
   if (verdict === 'borderline') return 'verdict-badge verdict-borderline';
+  if (verdict === 'safety') return 'verdict-badge verdict-replace';
   return 'verdict-badge verdict-pending';
 }
 
@@ -27,6 +52,8 @@ function getVerdictTagText(verdict: CalculationResult['verdict']): string {
   if (verdict === 'replace') return 'REPLACE';
   if (verdict === 'repair') return 'REPAIR';
   if (verdict === 'borderline') return 'BORDERLINE';
+  if (verdict === 'safety') return 'SAFETY';
+  if (verdict === 'partial') return 'PARTIAL';
   return 'PENDING';
 }
 
@@ -44,18 +71,19 @@ export function renderCalculationResult(
   // Update mobile sticky bar & drawer
   if (mobileStickyVerdictEl && mobileStickyMetaEl && mobileDrawerBodyEl) {
     if (!result.ready) {
-      mobileStickyVerdictEl.textContent = 'Awaiting Quotes';
-      mobileStickyMetaEl.textContent = 'Enter repair + replace quotes to run 4 checks';
+      mobileStickyVerdictEl.textContent = 'Awaiting Inputs';
+      mobileStickyMetaEl.textContent = 'Enter a repair quote and system age to run the checks';
       mobileDrawerBodyEl.innerHTML = `
         <p class="field-note" style="margin-bottom: 0.75rem;">
-          Enter your repair quote, replacement quote, system age, and refrigerant to see your holding-cost comparison and all four checks here.
+          Enter your repair quote and system age (plus refrigerant for AC, heat pump, or dual-fuel systems) to see the checks here. A replacement quote is optional and unlocks Checks B and D.
         </p>
         <a href="#calc-worksheet" class="btn btn-secondary" style="width: 100%;">Go to Quote Sheet</a>
       `;
     } else {
       mobileStickyVerdictEl.textContent = result.verdictHeadline;
-      mobileStickyMetaEl.textContent =
-        result.cheaperOption === 'even'
+      mobileStickyMetaEl.textContent = !result.hasReplacementQuote
+        ? 'Add a replacement quote to unlock Checks B & D · Tap for details'
+        : result.cheaperOption === 'even'
           ? `Net ${formatDollars(result.repairTotal)} even`
           : `${result.cheaperOption === 'replace' ? 'Replace' : 'Repair'} saves ${formatDollars(result.differenceDollars)} · Tap for breakdown`;
 
@@ -63,9 +91,7 @@ export function renderCalculationResult(
         .map(
           (check) => `
           <div class="mobile-check-row">
-            <span class="check-status ${check.fired ? 'check-fired' : 'check-clear'}">
-              ${check.fired ? 'FIRED' : 'CLEAR'}
-            </span>
+            ${checkStatusHtml(check, true)}
             <div>
               <strong>Check ${check.id}:</strong>
               <span class="tabular">${escapeHtml(check.arithmetic)}</span>
@@ -86,21 +112,13 @@ export function renderCalculationResult(
            </div>`
         : '';
 
+      const safetyMobileHtml = result.safetyNote
+        ? `<div class="stay-callout" role="alert" style="margin-bottom: 0.75rem;"><strong>Safety:</strong> ${escapeHtml(result.safetyNote)}</div>`
+        : '';
+
       mobileDrawerBodyEl.innerHTML = `
-        <div class="totals-compare" style="margin-bottom: 0.75rem;">
-          <div class="total-cell">
-            <span class="total-label">Repair Total</span>
-            <strong class="total-figure tabular">${formatDollars(result.repairTotal)}</strong>
-          </div>
-          <div class="total-cell">
-            <span class="total-label">Replace Total</span>
-            <strong class="total-figure tabular">${formatDollars(result.replacementTotal)}</strong>
-          </div>
-          <div class="total-cell">
-            <span class="total-label">Net Difference</span>
-            <strong class="total-figure accent tabular">${formatDollars(result.differenceDollars)}</strong>
-          </div>
-        </div>
+        ${safetyMobileHtml}
+        ${totalsHtml(result, true)}
         ${ageNoteMobileHtml}
         ${horizonNoteMobileHtml}
         <p class="field-note" style="margin-bottom: 0.75rem;">${escapeHtml(result.firedChecksSummary)}</p>
@@ -124,10 +142,10 @@ export function renderCalculationResult(
 
       <div class="placeholder-state">
         <p class="placeholder-lead">
-          Enter your <strong>repair quote</strong>, <strong>replacement quote</strong>, <strong>system age</strong>, and <strong>refrigerant type</strong> on the left to generate a line-by-line decision sheet.
+          Pick your <strong>equipment type</strong>, then enter your <strong>repair quote</strong> and <strong>system age</strong> (plus <strong>refrigerant</strong> for AC, heat pump, or dual-fuel systems) to generate a line-by-line decision sheet. A <strong>replacement quote</strong> is optional and unlocks Checks B and D.
         </p>
         <p class="field-note">
-          Or tap one of the sample cases above the form (“14-yr R-22 ($1,450 vs $9,800)”, “6-yr R-410A ($480 vs $9,200)”, or “10-yr Short Stay ($1,100 vs $8,500)”) to inspect how the four checks behave.
+          Or tap one of the sample cases above the form to see how the four checks behave.
         </p>
       </div>
 
@@ -154,7 +172,7 @@ export function renderCalculationResult(
             </tr>
             <tr>
               <th scope="row">Check C</th>
-              <td>Hard flag (age &gt; 12 AND R-22 refrigerant)</td>
+              <td>Hard flag (R-22 over 12 years, or a furnace safety finding)</td>
               <td class="tabular">— Waiting</td>
             </tr>
             <tr>
@@ -178,9 +196,7 @@ export function renderCalculationResult(
           <div class="check-why">${escapeHtml(check.explanation)}</div>
         </th>
         <td data-label="Status">
-          <span class="check-status ${check.fired ? 'check-fired' : 'check-clear'}">
-            ${check.fired ? '▲ FIRED' : '○ NOT FIRED'}
-          </span>
+          ${checkStatusHtml(check)}
         </td>
         <td data-label="Arithmetic" class="tabular arithmetic-cell">
           ${escapeHtml(check.arithmetic)}
@@ -211,6 +227,28 @@ export function renderCalculationResult(
        </div>`
     : '';
 
+  const safetyNoteHtml = result.safetyNote
+    ? `<div class="stay-callout" role="alert">
+         <strong>Safety:</strong> ${escapeHtml(result.safetyNote)}
+       </div>`
+    : '';
+
+  const refrigerantNoteHtml = result.refrigerantNote
+    ? `<div class="stay-callout" role="note">
+         <strong>Refrigerant Note:</strong> ${escapeHtml(result.refrigerantNote)}
+       </div>`
+    : '';
+
+  const guidesHtml =
+    result.relatedGuides.length > 0
+      ? `<div class="questions-box">
+           <h3>Read Next</h3>
+           <ul>${result.relatedGuides
+             .map((g) => `<li><a href="${escapeHtml(g.href)}">${escapeHtml(g.label)} →</a></li>`)
+             .join('')}</ul>
+         </div>`
+      : '';
+
   const estimateDisclosureHtml = result.checkDEstimateNote
     ? `<div class="estimate-disclosure" role="note">
          <strong>Check D Estimate Disclosure:</strong> ${escapeHtml(result.checkDEstimateNote)}
@@ -229,31 +267,14 @@ export function renderCalculationResult(
     <p class="verdict-detail">${escapeHtml(result.verdictDetail)}</p>
     <p class="fired-summary"><strong>Check Summary:</strong> ${escapeHtml(result.firedChecksSummary)}</p>
 
+    ${safetyNoteHtml}
     ${ageNoteHtml}
+    ${refrigerantNoteHtml}
     ${stayNoteHtml}
     ${horizonNoteHtml}
     ${estimateDisclosureHtml}
 
-    <div class="totals-compare" aria-label="Holding cost comparison">
-      <div class="total-cell">
-        <span class="total-label">Repair Holding Total</span>
-        <strong class="total-figure tabular">${formatDollars(result.repairTotal)}</strong>
-      </div>
-      <div class="total-cell">
-        <span class="total-label">Replace Net Total</span>
-        <strong class="total-figure tabular">${formatDollars(result.replacementTotal)}</strong>
-      </div>
-      <div class="total-cell">
-        <span class="total-label">${
-          result.cheaperOption === 'replace'
-            ? 'Replace Saves'
-            : result.cheaperOption === 'repair'
-              ? 'Repair Saves'
-              : 'Difference'
-        }</span>
-        <strong class="total-figure accent tabular">${formatDollars(result.differenceDollars)}</strong>
-      </div>
-    </div>
+    ${totalsHtml(result, false)}
 
     <h3>Line-by-Line Audit (All 4 Checks)</h3>
     <div tabindex="0" role="region" aria-label="Four calculation checks" class="table-wrapper">
@@ -280,5 +301,7 @@ export function renderCalculationResult(
       <h3>3 Questions to Ask Your Contractor</h3>
       <ol>${questionsHtml}</ol>
     </div>
+
+    ${guidesHtml}
   `;
 }
